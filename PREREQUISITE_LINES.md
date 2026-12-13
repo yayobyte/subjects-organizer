@@ -14,19 +14,20 @@ A toggleable visualization system that displays animated SVG connection lines be
 **Connection Lines**:
 - **Curved Bezier Paths**: Smooth, elegant curves connecting prerequisite to dependent subject
 - **Color-Coded by Status**:
-  - 🟢 **Green**: Prerequisite completed (solid line)
-  - 🔵 **Teal**: Prerequisite in-progress (solid line)
-  - 🔴 **Red**: Prerequisite missing/locked (dashed line)
+  - 🟢 **Green** (`st-done`): Prerequisite completed (solid line)
+  - 🔵 **Teal** (`st-progress`, sky in dark mode): Prerequisite in progress (solid line)
+  - 🔴 **Red** (`st-locked`): Prerequisite missing/locked (dashed line)
+  - Tokens are defined in `src/index.css`; see [COLOR_SYSTEM.md](COLOR_SYSTEM.md)
 - **Arrow Markers**: Directional arrows pointing to the subject that requires the prerequisite
 - **Semi-Transparent**: 60% opacity to avoid overwhelming the UI
 - **Smooth Animations**: Lines fade in/out with stroke animation effect
 
 **Toggle Button**:
-- **Location**: Navbar, between student name and dark mode toggle
+- **Location**: Navigation bar, left of the dark mode toggle
 - **Icon**: GitBranch icon from Lucide
-- **States**:
-  - Active: Crimson-violet color
-  - Inactive: Gray color
+- **States** (`.slab-icon` with `aria-pressed`):
+  - Active: filled circle in the accent color (black, or white in dark mode)
+  - Inactive: soft gray circle
 - **Persistence**: Toggle state saves to Supabase database
 
 ### Technical Implementation

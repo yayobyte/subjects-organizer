@@ -9,7 +9,7 @@ Visual Curriculum & Prerequisite Tracker: a React app for tracking academic prog
 ### Frontend
 - **Framework**: React 19 with TypeScript 5.9
 - **Build tool**: Vite 7
-- **Styling**: Tailwind CSS v4 (custom palette in `tailwind.config.js`)
+- **Styling**: Tailwind CSS v4. Tokens and shared component classes are in `src/index.css` (no `tailwind.config.js`), and the visual rules are in `DESIGN.md`
 - **Animations**: Framer Motion
 - **Drag & drop**: @dnd-kit
 - **UI primitives**: Radix UI (dialog, tooltip, switch, scroll area)
