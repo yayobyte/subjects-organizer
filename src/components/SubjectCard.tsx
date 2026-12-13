@@ -169,8 +169,8 @@ export const SubjectCard = ({ subject }: SubjectCardProps) => {
                     status.edge,
                     isCompact ? "h-20 justify-center" : "min-h-32",
                     isDragging
-                        ? "-translate-y-0.5 shadow-[inset_0_1px_0_var(--plate-hi),3px_3px_0_var(--plate-lo)] outline-2 outline-amber"
-                        : "hover:shadow-[inset_0_2px_0_var(--plate-hi),0_2px_0_var(--plate-lo)]"
+                        ? "outline-2 outline-accent"
+                        : "hover:border-edge"
                 )}
             >
                 <div className={cn("flex gap-3 h-full", isCompact ? "items-center" : "items-start")}>
@@ -181,10 +181,10 @@ export const SubjectCard = ({ subject }: SubjectCardProps) => {
                         disabled={isLocked && !isCompleted}
                         aria-label={`Status: ${status.label}. ${isLocked && !isCompleted ? 'Locked until prerequisites are completed' : 'Click to change'}`}
                         title={isLocked && !isCompleted ? 'Locked: complete the prerequisites first' : 'Change status'}
-                        className="flex-shrink-0 w-8 h-8 -m-1 flex items-center justify-center rounded-full disabled:cursor-not-allowed cursor-pointer focus-visible:outline-2 focus-visible:outline-amber"
+                        className="flex-shrink-0 w-8 h-8 -m-1 flex items-center justify-center rounded-full disabled:cursor-not-allowed cursor-pointer focus-visible:outline-2 focus-visible:outline-accent"
                     >
                         <span className={cn(
-                            "w-[22px] h-[22px] rounded-full flex items-center justify-center border border-carbon/60 shadow-[inset_0_1px_0_rgb(255_255_255/0.45)]",
+                            "w-[22px] h-[22px] rounded-full flex items-center justify-center",
                             status.disc
                         )}>
                             {isCompleted ? <Check size={13} strokeWidth={3} /> : isLockedMissing ? <Lock size={11} strokeWidth={2.5} /> : <Circle size={11} strokeWidth={2.5} />}
@@ -263,7 +263,7 @@ export const SubjectCard = ({ subject }: SubjectCardProps) => {
                                             className="absolute bottom-full left-0 mb-1 z-50"
                                             onClick={(e) => e.stopPropagation()}
                                         >
-                                            <div className="plate rounded-sm overflow-hidden">
+                                            <div className="plate-raised overflow-hidden">
                                                 <div className="label-bar label-ui">Credits</div>
                                                 <div className="p-2">
                                                     {!showCustomCredits ? (
@@ -275,7 +275,7 @@ export const SubjectCard = ({ subject }: SubjectCardProps) => {
                                                                         onClick={() => handleQuickCreditsSelect(num)}
                                                                         className={cn(
                                                                             "btn min-w-[32px] px-2 py-1.5",
-                                                                            subject.credits === num ? "btn-amber" : "bg-well text-fg border-edge"
+                                                                            subject.credits === num ? "btn-signal" : "bg-well text-fg"
                                                                         )}
                                                                     >
                                                                         {num}
@@ -287,7 +287,7 @@ export const SubjectCard = ({ subject }: SubjectCardProps) => {
                                                                     setShowCustomCredits(true);
                                                                     setCreditsValue(subject.credits > 6 ? subject.credits.toString() : '7');
                                                                 }}
-                                                                className="btn bg-well text-fg border-edge py-1"
+                                                                className="btn bg-well text-fg py-1"
                                                                 title="Enter custom value (7-12)"
                                                             >
                                                                 More (7-12)
@@ -338,7 +338,7 @@ export const SubjectCard = ({ subject }: SubjectCardProps) => {
                                                     e.stopPropagation();
                                                     setIsEditingGrade(true);
                                                 }}
-                                                className="rounded-xs text-[11px] font-bold px-1.5 py-0.5 flex items-center gap-1 cursor-pointer group/gr bg-st-done text-white border border-carbon/40 shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] hover:brightness-110"
+                                                className="rounded-xs text-[11px] font-medium px-2 py-0.5 flex items-center gap-1 cursor-pointer group/gr bg-st-done text-white hover:opacity-85"
                                                 title="Edit grade"
                                             >
                                                 <Star size={10} />
@@ -356,7 +356,7 @@ export const SubjectCard = ({ subject }: SubjectCardProps) => {
                                                 e.stopPropagation();
                                                 setShowDeleteDialog(true);
                                             }}
-                                            className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 cursor-pointer text-fg-muted p-1.5 hover:text-alert rounded-xs transition-opacity"
+                                            className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 cursor-pointer text-fg-muted p-1.5 hover:text-st-locked rounded-xs transition-opacity"
                                             title="Delete subject"
                                             aria-label={`Delete ${subject.name}`}
                                         >
@@ -387,8 +387,8 @@ export const SubjectCard = ({ subject }: SubjectCardProps) => {
 
 const STATUS = {
     done: { label: 'Completed', edge: 'border-l-st-done', disc: 'bg-st-done text-white', text: 'text-st-done' },
-    progress: { label: 'In progress', edge: 'border-l-st-progress', disc: 'bg-st-progress text-white', text: 'text-st-progress dark:text-sky' },
-    ready: { label: 'Available', edge: 'border-l-st-ready', disc: 'bg-st-ready text-carbon', text: 'text-nav-gold' },
-    locked: { label: 'Locked', edge: 'border-l-st-locked', disc: 'bg-well text-st-locked', text: 'text-st-locked' },
+    progress: { label: 'In progress', edge: 'border-l-st-progress', disc: 'bg-st-progress text-white', text: 'text-st-progress' },
+    ready: { label: 'Available', edge: 'border-l-st-ready', disc: 'bg-st-ready text-white', text: 'text-st-ready' },
+    locked: { label: 'Locked', edge: 'border-l-st-locked', disc: 'bg-well text-st-locked ring-1 ring-st-locked', text: 'text-st-locked' },
     other: { label: 'Not started', edge: 'border-l-edge', disc: 'bg-well text-fg-muted', text: 'text-fg-muted' },
 } as const;

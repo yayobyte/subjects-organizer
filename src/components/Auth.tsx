@@ -47,25 +47,25 @@ export const Auth = () => {
 
     return (
         <div className="min-h-screen flex flex-col bg-page text-fg font-sans">
-            <div className="slab h-12 flex items-center px-4 gap-2 border-b border-carbon-lo">
-                <div className="flex items-center justify-center w-8 h-8 rounded-xs bg-amber text-carbon border border-carbon-lo shadow-[inset_0_1px_0_rgb(255_255_255/0.5)]">
+            <div className="h-9 bg-bar" />
+            <div className="slab h-14 flex items-center px-4 sm:px-6 gap-2.5">
+                <div className="flex items-center justify-center w-9 h-9 rounded-full bg-accent text-accent-fg">
                     <GraduationCap className="w-5 h-5" />
                 </div>
-                <span className="text-[13px] font-bold tracking-[0.5px] uppercase text-nav-gold">AcademicPath</span>
+                <span className="text-base font-bold tracking-tight text-fg">AcademicPath</span>
             </div>
-            <div className="h-2 bg-bar border-b border-edge" />
 
             <main className="flex-1 flex items-center justify-center p-4">
                 <div className="w-full max-w-md">
-                    <div className="plate chamfer bg-lavender dark:bg-carbon-hi px-5 py-4 mb-4">
-                        <p className="label-ui text-chrome-indigo dark:text-sky">Curriculum tracker</p>
-                        <h1 className="display-outline text-3xl mt-1 leading-none">Plan your degree</h1>
-                        <p className="mt-2 text-sm font-bold text-carbon dark:text-sky">
+                    <div className="bg-accent text-accent-fg px-6 py-8 mb-4">
+                        <p className="label-ui opacity-70">Curriculum tracker</p>
+                        <h1 className="display-outline text-6xl mt-3">Plan your degree</h1>
+                        <p className="mt-4 text-sm opacity-70">
                             Courses, prerequisites and grades, all in one place.
                         </p>
                     </div>
 
-                    <div className="plate rounded-md overflow-hidden">
+                    <div className="plate-raised overflow-hidden">
                         <div className="label-bar flex items-center gap-1.5">
                             {isLogin ? <LogIn size={13} /> : <UserPlus size={13} />}
                             <h2 className="label-ui">{isLogin ? 'Log in' : 'Sign up'}</h2>
@@ -73,13 +73,13 @@ export const Auth = () => {
 
                         <div className="p-4">
                             {error && (
-                                <div role="alert" className="mb-3 px-3 py-2 rounded-xs border border-alert bg-well text-xs font-bold text-alert">
+                                <div role="alert" className="mb-3 px-4 py-2 text-sm font-medium text-st-locked border-l-4 border-st-locked bg-well">
                                     {error}
                                 </div>
                             )}
 
                             {successMessage && (
-                                <div role="status" className="mb-3 px-3 py-2 rounded-xs border border-st-done bg-well text-xs font-bold text-st-done">
+                                <div role="status" className="mb-3 px-4 py-2 text-sm font-medium text-st-done border-l-4 border-st-done bg-well">
                                     {successMessage}
                                 </div>
                             )}
@@ -141,7 +141,7 @@ export const Auth = () => {
                                         setSuccessMessage(null);
                                         setError(null);
                                     }}
-                                    className="font-bold text-fg underline underline-offset-2 hover:text-nav-gold"
+                                    className="font-bold text-fg underline underline-offset-2 hover:opacity-70"
                                 >
                                     {isLogin ? 'Sign up' : 'Log in'}
                                 </button>

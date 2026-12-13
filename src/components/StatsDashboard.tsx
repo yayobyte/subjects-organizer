@@ -37,7 +37,7 @@ export const StatsOverview = () => {
                 value={inProgress.length.toString()}
                 subtext={`${inProgressCredits} Credits`}
                 icon={<Clock size={14} />}
-                valueClass="text-st-progress dark:text-sky"
+                valueClass="text-st-progress"
             />
             <StatCard
                 label="Average Grade"
@@ -77,10 +77,10 @@ const StatCard = ({ label, value, subtext, icon, valueClass, meter }: StatCardPr
             <span className="text-fg-soft">{icon}</span>
         </div>
         <div className="px-3 py-2">
-            <p className={cn("text-2xl font-black leading-none text-fg", valueClass)}>{value}</p>
+            <p className={cn("text-3xl font-medium leading-none text-fg", valueClass)}>{value}</p>
             <p className="text-[11px] text-fg-muted mt-1">{subtext}</p>
             {meter !== undefined && (
-                <div className="inset h-2 mt-2 rounded-xs overflow-hidden" role="meter" aria-valuenow={meter} aria-valuemin={0} aria-valuemax={100} aria-label="Credits completed">
+                <div className="h-1.5 mt-3 rounded-xs overflow-hidden bg-edge-soft" role="meter" aria-valuenow={meter} aria-valuemin={0} aria-valuemax={100} aria-label="Credits completed">
                     <div className="h-full bg-st-done" style={{ width: `${meter}%` }} />
                 </div>
             )}

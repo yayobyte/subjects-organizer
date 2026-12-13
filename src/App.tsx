@@ -8,11 +8,11 @@ import { Auth } from './components/Auth';
 function LoadingScreen({ message }: { message: string }) {
   return (
     <div className="min-h-screen flex items-center justify-center bg-page p-4">
-      <div className="plate w-64 rounded-sm overflow-hidden">
+      <div className="plate-raised w-64 rounded-sm overflow-hidden">
         <div className="label-bar label-ui">Please wait</div>
         <div className="p-4">
           <div className="inset h-3 rounded-xs overflow-hidden">
-            <div className="h-full w-1/3 bg-amber animate-[loading-bar_1.1s_ease-in-out_infinite]" />
+            <div className="h-full w-1/3 bg-accent animate-[loading-bar_1.1s_ease-in-out_infinite]" />
           </div>
           <p className="mt-3 text-xs text-fg-soft">{message}</p>
         </div>

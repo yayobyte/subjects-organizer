@@ -110,7 +110,7 @@ export const PrerequisiteLines = () => {
                 return 'stroke-st-done';
             case 'in-progress':
             case 'current':
-                return 'stroke-st-progress dark:stroke-sky';
+                return 'stroke-st-progress';
             case 'missing':
                 return 'stroke-st-locked';
         }
@@ -225,7 +225,7 @@ export const PrerequisiteLines = () => {
                     orient="auto"
                     markerUnits="strokeWidth"
                 >
-                    <path d="M0,0 L0,6 L9,3 z" className="fill-st-progress dark:fill-sky" />
+                    <path d="M0,0 L0,6 L9,3 z" className="fill-st-progress" />
                 </marker>
                 <marker
                     id="arrow-missing"

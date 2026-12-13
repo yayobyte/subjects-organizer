@@ -66,17 +66,17 @@ export const SemesterListView = () => {
 
     return (
         <div className="pb-20">
-            <header className="plate chamfer mb-6 bg-lavender dark:bg-carbon-hi px-5 py-4 sm:px-6 sm:py-5">
-                <p className="label-ui text-chrome-indigo dark:text-sky">Academic roadmap</p>
-                <h1 className="display-outline text-3xl sm:text-4xl mt-1 leading-none">
-                    Welcome back, {firstName || 'student'}!
+            <header className="mb-8 bg-accent text-accent-fg px-6 py-8 sm:px-10 sm:py-10">
+                <p className="label-ui opacity-70">Academic roadmap</p>
+                <h1 className="display-outline text-5xl sm:text-6xl lg:text-7xl mt-3">
+                    Welcome back, {firstName || 'student'}
                 </h1>
-                <p className="mt-2 text-sm font-bold text-carbon dark:text-sky">
+                <p className="mt-4 text-base opacity-70 max-w-xl">
                     Track every course, prerequisite and grade on your way to graduation.
                 </p>
             </header>
 
-            <div className="mb-6">
+            <div className="mb-8">
                 <StatsOverview />
             </div>
 
@@ -101,11 +101,11 @@ export const SemesterListView = () => {
                                 style={{ overflow: 'visible' }}
                             >
                                 <div className="label-bar flex items-center justify-between">
-                                    <h2 className="label-ui flex items-center gap-1.5">
+                                    <h2 className="text-base font-medium flex items-center gap-1.5">
                                         {isCompleted && <CheckCircle2 size={13} className="text-st-done" />}
                                         {semester}
                                     </h2>
-                                    <span className="label-ui text-fg-soft">{credits} Cr</span>
+                                    <span className="text-sm text-fg-muted">{credits} Cr</span>
                                 </div>
 
                                 <SortableContext
@@ -117,7 +117,7 @@ export const SemesterListView = () => {
                                             <SubjectCard key={subject.id} subject={subject} />
                                         ))}
                                         {semesterSubjects.length === 0 && (
-                                            <div className="flex-1 py-8 border border-dotted border-muted-indigo rounded-xs flex items-center justify-center label-ui text-fg-muted">
+                                            <div className="flex-1 py-8 border border-dashed border-edge flex items-center justify-center label-ui text-fg-muted">
                                                 No subjects yet
                                             </div>
                                         )}

@@ -35,7 +35,7 @@ export const ConfirmDialog = ({
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onClick={onClose}
-                        className="fixed inset-0 bg-carbon/60 z-[100]"
+                        className="fixed inset-0 bg-ink/50 z-[100]"
                     />
 
                     {/* Dialog */}
@@ -47,17 +47,17 @@ export const ConfirmDialog = ({
                             role="alertdialog"
                             aria-modal="true"
                             aria-label={title}
-                            className="plate rounded-sm max-w-md w-full overflow-hidden shadow-[4px_4px_0_var(--plate-lo)]"
+                            className="plate-raised max-w-md w-full overflow-hidden"
                         >
                             {/* Header */}
-                            <div className="slab flex items-center justify-between px-3 py-2">
-                                <h3 className="label-ui flex items-center gap-1.5 text-amber">
-                                    <AlertTriangle size={13} />
+                            <div className="label-bar flex items-center justify-between">
+                                <h3 className="text-base font-medium flex items-center gap-2 text-fg">
+                                    <AlertTriangle size={16} className="text-st-locked" />
                                     {title}
                                 </h3>
                                 <button
                                     onClick={onClose}
-                                    className="text-sky hover:text-amber transition-colors"
+                                    className="slab-icon !w-8 !h-8"
                                     aria-label="Close"
                                 >
                                     <X size={16} />

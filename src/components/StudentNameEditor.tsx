@@ -50,7 +50,7 @@ export const StudentNameEditor = () => {
                 </button>
                 <button
                     onClick={handleCancel}
-                    className="p-1 text-alert hover:brightness-110"
+                    className="p-1 text-st-locked hover:brightness-110"
                     title="Cancel"
                     aria-label="Cancel editing"
                 >

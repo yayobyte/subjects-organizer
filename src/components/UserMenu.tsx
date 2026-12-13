@@ -7,7 +7,7 @@ import { ConfirmDialog } from './ConfirmDialog';
 import type { StudentData } from '../types';
 
 const itemClass =
-    'w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-left text-fg hover:bg-bar focus-visible:bg-bar focus-visible:outline-none transition-colors';
+    'w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-left text-fg hover:bg-bar focus-visible:bg-bar focus-visible:outline-none transition-colors';
 
 export const UserMenu = () => {
     const { user, signOut } = useAuth();
@@ -92,7 +92,7 @@ export const UserMenu = () => {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -6, scale: 0.98 }}
                         transition={{ duration: 0.15 }}
-                        className="plate absolute right-0 mt-2 w-64 overflow-hidden rounded-sm z-[60] shadow-[3px_3px_0_var(--plate-lo)]"
+                        className="plate-raised absolute right-0 mt-2 w-64 overflow-hidden z-[60]"
                     >
                         {user?.email && (
                             <div className="label-bar">
@@ -117,7 +117,7 @@ export const UserMenu = () => {
                             <button
                                 role="menuitem"
                                 onClick={handleSignOut}
-                                className={`${itemClass} !text-alert`}
+                                className={`${itemClass} !text-st-locked`}
                             >
                                 <LogOut size={16} /> Sign out
                             </button>

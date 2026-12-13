@@ -102,7 +102,7 @@ export const PrerequisiteEditor = ({ subject }: PrerequisiteEditorProps) => {
                                 )}
                                 <button
                                     onClick={() => handleRemovePrerequisite(prereqId)}
-                                    className="ml-0.5 text-fg-muted hover:text-alert"
+                                    className="ml-0.5 text-fg-muted hover:text-st-locked"
                                     aria-label={`Remove prerequisite ${prereqId}`}
                                     title="Remove prerequisite"
                                 >
@@ -130,7 +130,7 @@ export const PrerequisiteEditor = ({ subject }: PrerequisiteEditorProps) => {
                 {isAdding && createPortal(
                     <div
                         ref={searchRef}
-                        className="plate fixed w-72 rounded-sm overflow-hidden font-sans text-fg"
+                        className="plate-raised fixed w-72 overflow-hidden font-sans text-fg"
                         style={{
                             top: `${dropdownPosition.top}px`,
                             left: `${dropdownPosition.left}px`,
