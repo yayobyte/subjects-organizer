@@ -117,6 +117,16 @@ App.tsx
 - `user_id` defaults to `auth.uid()`. The app also sets it on every upsert and filters every delete by it, so it doesn't rely on RLS alone.
 - Never turn RLS off to "fix" a missing-data problem. With RLS off, every user can read and overwrite everyone else's rows.
 
+## Styling
+
+The look follows [DESIGN.md](DESIGN.md): bevelled "console chrome" with periwinkle and carbon surfaces, and warm colors kept for actions. All of it lives in [`src/index.css`](src/index.css):
+
+- **`@theme`**: the fixed palette (`canvas`, `carbon`, `amber`, `signal`, status `st-*`, ...) and radius scale. Tailwind v4 reads this directly; there is no `tailwind.config.js`.
+- **`:root` / `.dark` variables**, exposed with `@theme inline`: theme-aware tokens (`bg-plate`, `bg-well`, `bg-bar`, `text-fg`, `border-edge`, ...). They switch with the `dark` class that `ConfigContext.applyDarkMode` toggles on `<html>`, so components rarely need `dark:` pairs.
+- **`@layer components`**: shared primitives. `.plate` and `.plate-raised` are bevelled panels, `.inset` is a recessed well for inputs, `.slab` is the textured carbon bar, `.label-bar` and `.label-ui` are section headers, `.btn` with `-amber` / `-signal` / `-carbon` / `-alert` are buttons, `.slab-icon` is a navbar toggle, and `.chamfer` and `.dotted-rule` are decoration.
+
+See [COLOR_SYSTEM.md](COLOR_SYSTEM.md) for the tokens and how subject status is shown.
+
 ## Prerequisites: Two Sources
 
 - **`src/data.ts`**: a hardcoded `PREREQUISITES_MAP` of the official curriculum, and `getSortedSemesters()`, which returns the 10 semester names. Only `getSortedSemesters()` is imported by the UI right now. The map is kept for reference.
@@ -129,7 +139,7 @@ See [PREREQUISITE_LINES.md](PREREQUISITE_LINES.md) for the full feature doc. In 
 - `PrerequisiteLines` draws an absolutely positioned SVG overlay inside the semester scroll container.
 - It finds cards by their `data-subject-id` attribute and positions them with `getBoundingClientRect()`, adjusted for `scrollLeft`.
 - Each line is a cubic bezier from the prerequisite's right edge to the dependent's left edge, animated with Framer Motion `pathLength`.
-- Line color: green = completed prerequisite, teal = in progress, red dashed = missing.
+- Line color: `st-done` green = completed prerequisite, `st-progress` teal = in progress, `st-locked` red dashed = missing.
 - Positions are recalculated (debounced) on scroll and resize. The overlay renders only when `config.showPrerequisiteLines` is true.
 
 ## Performance

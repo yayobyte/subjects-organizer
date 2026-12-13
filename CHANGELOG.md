@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed - Bevelled chrome restyle
+- Restyled the whole app to follow `DESIGN.md`: periwinkle and carbon chrome panels with hard bevels, a two-layer navbar (textured carbon bar plus a pale strip), uppercase silkscreen labels, Arial type, and warm colors kept for actions.
+- Dark mode is a carbon version of the same chrome.
+- Subject cards are neutral plates. Status shows as a colored left edge, a round status disc (lock icon when locked) and an uppercase label, instead of a fully tinted card.
+- Stats are plate tiles with a progress meter. Dialogs, the account menu and the sign-in screen use the same panels and buttons.
+- Design tokens, theme variables and chrome classes live in `src/index.css`. See `COLOR_SYSTEM.md`.
+
+### Removed
+- Unused `tailwind.config.js` (Tailwind v4 never loaded it), `src/App.css`, `src/assets/react.svg`, the shadcn CSS variables and the Inter webfont.
+
+### Fixed
+- The welcome heading shows the student's first name for returning users. It used to read the name from subject data, where it is empty.
+- The progress stat no longer shows `NaN%` when there are no credits.
+
 ### Added
 - **Account menu** (`UserMenu.tsx`) in the navbar: shows the signed-in email, with Export data, Import data, Reset to default curriculum (behind `ConfirmDialog`) and Sign out.
 
