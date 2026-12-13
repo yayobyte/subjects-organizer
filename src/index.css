@@ -2,130 +2,280 @@
 
 @variant dark (&:is(.dark *));
 
+/* =====================================================================
+   Design system: bevelled "console chrome" (see DESIGN.md)
+   ---------------------------------------------------------------------
+   1. Fixed palette tokens (@theme)        → bg-canvas, text-amber, ...
+   2. Theme-aware semantic tokens          → bg-plate, text-fg, ...
+      (values swap under .dark, so components rarely need dark: pairs)
+   3. Chrome primitives (@layer components) → .plate, .inset, .slab, ...
+   ===================================================================== */
+
+@theme {
+  --font-sans: Arial, Helvetica, sans-serif;
+
+  /* Chrome (cool, structural) */
+  --color-canvas: #7a8aba;
+  --color-periwinkle: #8ba1d4;
+  --color-sky: #9fbee7;
+  --color-lavender: #acace7;
+  --color-ice: #c0d5e6;
+  --color-chrome-indigo: #3d4f97;
+  --color-muted-indigo: #60619c;
+  --color-hairline: #5a5f8c;
+  --color-platinum: #dedede;
+  --color-carbon: #21242e;
+  --color-carbon-hi: #2b2f3d;
+  --color-carbon-lo: #14161d;
+
+  /* Signal (warm, action only) */
+  --color-amber: #ecab37;
+  --color-nav-gold: #e48600;
+  --color-signal: #f68d1f;
+  --color-alert: #e60012;
+
+  /* Subject status (meaningful, kept distinct) */
+  --color-st-done: #2f9e5b;
+  --color-st-progress: #206479;
+  --color-st-ready: #ecab37;
+  --color-st-locked: #e60012;
+
+  /* Radius scale: sharp by default, roundness rationed */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+}
+
+/* Theme-aware values. Light = periwinkle chrome, dark = carbon chrome. */
 :root {
-  --background: 0 0% 100%;
-  --foreground: 222.2 84% 4.9%;
-
-  --card: 0 0% 100%;
-  --card-foreground: 222.2 84% 4.9%;
-
-  --popover: 0 0% 100%;
-  --popover-foreground: 222.2 84% 4.9%;
-
-  --primary: 222.2 47.4% 11.2%;
-  --primary-foreground: 210 40% 98%;
-
-  --secondary: 210 40% 96.1%;
-  --secondary-foreground: 222.2 47.4% 11.2%;
-
-  --muted: 210 40% 96.1%;
-  --muted-foreground: 215.4 16.3% 46.9%;
-
-  --accent: 210 40% 96.1%;
-  --accent-foreground: 222.2 47.4% 11.2%;
-
-  --destructive: 0 84.2% 60.2%;
-  --destructive-foreground: 210 40% 98%;
-
-  --border: 214.3 31.8% 91.4%;
-  --input: 214.3 31.8% 91.4%;
-  --ring: 222.2 84% 4.9%;
-
-  --radius: 0.5rem;
-
-  /* Custom Palette vars if needed here, but handled in config or via v4 theme extension */
+  --page: #7a8aba;           /* canvas */
+  --plate: #dedede;          /* platinum panel */
+  --plate-raised: #ffffff;   /* card on a panel */
+  --plate-hi: #ffffff;       /* bevel highlight (top edge) */
+  --plate-lo: #3d4f97;       /* bevel shadow (bottom edge) */
+  --well: #ffffff;           /* inputs, inset rows */
+  --edge: #5a5f8c;           /* 1px borders */
+  --bar: #9fbee7;            /* section label bars */
+  --fg: #21242e;
+  --fg-soft: #3d4f97;
+  --fg-muted: #60619c;
 }
 
 .dark {
-  --background: 222.2 84% 4.9%;
-  --foreground: 210 40% 98%;
-
-  --card: 222.2 84% 4.9%;
-  --card-foreground: 210 40% 98%;
-
-  --popover: 222.2 84% 4.9%;
-  --popover-foreground: 210 40% 98%;
-
-  --primary: 210 40% 98%;
-  --primary-foreground: 222.2 47.4% 11.2%;
-
-  --secondary: 217.2 32.6% 17.5%;
-  --secondary-foreground: 210 40% 98%;
-
-  --muted: 217.2 32.6% 17.5%;
-  --muted-foreground: 215 20.2% 65.1%;
-
-  --accent: 217.2 32.6% 17.5%;
-  --accent-foreground: 210 40% 98%;
-
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 210 40% 98%;
-
-  --border: 217.2 32.6% 17.5%;
-  --input: 217.2 32.6% 17.5%;
-  --ring: 212.7 26.8% 83.9%;
+  --page: #14161d;
+  --plate: #21242e;
+  --plate-raised: #2b2f3d;
+  --plate-hi: #60619c;
+  --plate-lo: #000000;
+  --well: #14161d;
+  --edge: #3d4f97;
+  --bar: #3d4f97;
+  --fg: #e8ebf5;
+  --fg-soft: #9fbee7;
+  --fg-muted: #8b90b8;
 }
 
-@theme {
-  --font-sans: 'Inter', sans-serif;
+@theme inline {
+  --color-page: var(--page);
+  --color-plate: var(--plate);
+  --color-plate-raised: var(--plate-raised);
+  --color-plate-hi: var(--plate-hi);
+  --color-plate-lo: var(--plate-lo);
+  --color-well: var(--well);
+  --color-edge: var(--edge);
+  --color-bar: var(--bar);
+  --color-fg: var(--fg);
+  --color-fg-soft: var(--fg-soft);
+  --color-fg-muted: var(--fg-muted);
+}
 
-  --color-crimson-violet-50: #fce9f4;
-  --color-crimson-violet-100: #f8d3ea;
-  --color-crimson-violet-200: #f1a7d5;
-  --color-crimson-violet-300: #ea7bc0;
-  --color-crimson-violet-400: #e34faa;
-  --color-crimson-violet-500: #dd2295;
-  --color-crimson-violet-600: #b01c77;
-  --color-crimson-violet-700: #84155a;
-  --color-crimson-violet-800: #580e3c;
-  --color-crimson-violet-900: #2c071e;
-  --color-crimson-violet-950: #1f0515;
+@layer base {
+  html {
+    background-color: var(--page);
+    color: var(--fg);
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    font-family: var(--font-sans);
+  }
+}
 
-  --color-deep-crimson-50: #fee6ea;
-  --color-deep-crimson-100: #fecdd6;
-  --color-deep-crimson-200: #fd9bad;
-  --color-deep-crimson-300: #fc6984;
-  --color-deep-crimson-400: #fb375b;
-  --color-deep-crimson-500: #fa0532;
-  --color-deep-crimson-600: #c80428;
-  --color-deep-crimson-700: #96031e;
-  --color-deep-crimson-800: #640214;
-  --color-deep-crimson-900: #32010a;
-  --color-deep-crimson-950: #230107;
+@layer components {
+  /* Raised metal plate: bright top edge, hard indigo line beneath. No blur. */
+  .plate {
+    background-color: var(--plate);
+    border: 1px solid var(--edge);
+    box-shadow:
+      inset 0 1px 0 var(--plate-hi),
+      0 1px 0 var(--plate-lo);
+  }
 
-  --color-princeton-orange-50: #fef2e6;
-  --color-princeton-orange-100: #fee5cd;
-  --color-princeton-orange-200: #fdca9b;
-  --color-princeton-orange-300: #fcb069;
-  --color-princeton-orange-400: #fb9637;
-  --color-princeton-orange-500: #fa7b05;
-  --color-princeton-orange-600: #c86304;
-  --color-princeton-orange-700: #964a03;
-  --color-princeton-orange-800: #643102;
-  --color-princeton-orange-900: #321901;
-  --color-princeton-orange-950: #231101;
+  /* Card sitting on a plate: one step brighter. */
+  .plate-raised {
+    background-color: var(--plate-raised);
+    border: 1px solid var(--edge);
+    box-shadow:
+      inset 0 1px 0 var(--plate-hi),
+      0 1px 0 var(--plate-lo);
+  }
 
-  --color-autumn-leaf-50: #fdf0e8;
-  --color-autumn-leaf-100: #fbe1d0;
-  --color-autumn-leaf-200: #f7c2a1;
-  --color-autumn-leaf-300: #f3a472;
-  --color-autumn-leaf-400: #ef8543;
-  --color-autumn-leaf-500: #eb6714;
-  --color-autumn-leaf-600: #bc5210;
-  --color-autumn-leaf-700: #8d3e0c;
-  --color-autumn-leaf-800: #5e2908;
-  --color-autumn-leaf-900: #2f1504;
-  --color-autumn-leaf-950: #210e03;
+  /* Recessed well for inputs and inset rows: reversed bevel. */
+  .inset {
+    background-color: var(--well);
+    border: 1px solid var(--edge);
+    box-shadow: inset 0 1px 0 var(--plate-lo);
+  }
+  .inset:focus,
+  .inset:focus-within {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 1px;
+  }
 
-  --color-dark-teal-50: #e9f8fb;
-  --color-dark-teal-100: #d3f1f8;
-  --color-dark-teal-200: #a7e2f1;
-  --color-dark-teal-300: #7bd4ea;
-  --color-dark-teal-400: #50c5e2;
-  --color-dark-teal-500: #24b7db;
-  --color-dark-teal-600: #1d92af;
-  --color-dark-teal-700: #156e84;
-  --color-dark-teal-800: #0e4958;
-  --color-dark-teal-900: #07252c;
-  --color-dark-teal-950: #051a1f;
+  /* Carbon command slab with halftone "speaker grille" texture. */
+  .slab {
+    background-color: var(--color-carbon);
+    background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.2px);
+    background-size: 3px 3px;
+    color: #ffffff;
+  }
+
+  /* Uppercase silkscreen-legend label. */
+  .label-ui {
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  /* Section header bar that caps a panel. */
+  .label-bar {
+    background-color: var(--bar);
+    color: var(--fg);
+    border-bottom: 1px solid var(--edge);
+    padding: 6px 8px;
+  }
+
+  /* Outlined box-art display heading. */
+  .display-outline {
+    font-family: "Arial Black", Arial, sans-serif;
+    font-weight: 900;
+    color: #ffffff;
+    -webkit-text-stroke: 1.5px var(--color-chrome-indigo);
+    paint-order: stroke fill;
+    text-shadow: 2px 2px 0 var(--color-carbon);
+  }
+
+  /* 45° cut corners for large panels. */
+  .chamfer {
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  }
+
+  .dotted-rule {
+    border-top: 1px dotted var(--color-muted-indigo);
+  }
+
+  /* ---- Buttons: bevelled chips, pressed = highlight drops, fill darkens ---- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: var(--radius-xs);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    line-height: 1.1;
+    padding: 8px 12px;
+    border: 1px solid var(--color-carbon);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.45),
+      0 1px 0 var(--plate-lo);
+    transition: background-color 120ms, transform 60ms;
+    cursor: pointer;
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: inset 0 1px 0 rgb(0 0 0 / 0.25);
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn:focus-visible {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 2px;
+  }
+
+  /* Utility / tool action */
+  .btn-amber {
+    background-color: var(--color-amber);
+    color: var(--color-carbon);
+  }
+  .btn-amber:hover:not(:disabled) {
+    background-color: var(--color-nav-gold);
+  }
+
+  /* Forward / commit action */
+  .btn-signal {
+    background-color: var(--color-signal);
+    color: #ffffff;
+  }
+  .btn-signal:hover:not(:disabled) {
+    background-color: var(--color-nav-gold);
+  }
+
+  /* Secondary / neutral action */
+  .btn-carbon {
+    background-color: var(--color-carbon);
+    color: #ffffff;
+    border-color: var(--color-carbon-lo);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.15),
+      0 1px 0 var(--plate-lo);
+  }
+  .btn-carbon:hover:not(:disabled) {
+    background-color: var(--color-carbon-hi);
+  }
+
+  /* Destructive */
+  .btn-alert {
+    background-color: var(--color-alert);
+    color: #ffffff;
+  }
+  .btn-alert:hover:not(:disabled) {
+    background-color: #b8000e;
+  }
+
+  /* Square icon control on the carbon slab */
+  .slab-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-xs);
+    color: var(--color-sky);
+    border: 1px solid transparent;
+    transition: background-color 120ms, color 120ms;
+  }
+  .slab-icon:hover {
+    color: var(--color-amber);
+    background-color: var(--color-carbon-hi);
+    border-color: var(--color-muted-indigo);
+  }
+  .slab-icon[aria-pressed="true"] {
+    color: var(--color-carbon);
+    background-color: var(--color-amber);
+    border-color: var(--color-carbon-lo);
+  }
+  .slab-icon:focus-visible {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 1px;
+  }
 }
