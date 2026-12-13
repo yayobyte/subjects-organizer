@@ -19,7 +19,7 @@ A web app for tracking progress through a university curriculum: 10 semesters of
 | [**Deployment**](DEPLOYMENT.md) | Supabase project setup and Vercel deployment. |
 | [**Local Development**](LOCAL_DEV.md) | Running the app on your machine. |
 | [**Changelog**](CHANGELOG.md) | Version history. |
-| [**Design Reference**](DESIGN.md) | Visual design tokens and rules (installed with `npx getdesign add nike`; experiment branch). Read before writing UI. |
+| [**Design Reference**](DESIGN.md) | Visual design tokens and rules (installed with `npx getdesign add stripe`; experiment branch). Read before writing UI. |
 
 ### Feature Deep-Dives
 - [**Color System**](COLOR_SYSTEM.md): design tokens, theme variables and what each status color means.
