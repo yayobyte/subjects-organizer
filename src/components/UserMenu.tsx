@@ -92,7 +92,7 @@ export const UserMenu = () => {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -6, scale: 0.98 }}
                         transition={{ duration: 0.15 }}
-                        className="plate-raised absolute right-0 mt-2 w-64 overflow-hidden z-[60]"
+                        className="plate-raised rounded-md absolute right-0 mt-2 w-64 overflow-hidden z-[60] shadow-[var(--shadow-2)]"
                     >
                         {user?.email && (
                             <div className="label-bar">

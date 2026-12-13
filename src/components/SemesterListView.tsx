@@ -66,12 +66,12 @@ export const SemesterListView = () => {
 
     return (
         <div className="pb-20">
-            <header className="mb-8 bg-accent text-accent-fg px-6 py-8 sm:px-10 sm:py-10">
-                <p className="label-ui opacity-70">Academic roadmap</p>
-                <h1 className="display-outline text-5xl sm:text-6xl lg:text-7xl mt-3">
+            <header className="mesh rounded-md mb-8 px-6 py-8 sm:px-10 sm:py-12 border border-edge-soft">
+                <p className="label-ui text-fg-soft">Academic roadmap</p>
+                <h1 className="display-outline text-4xl sm:text-5xl lg:text-[56px] mt-2 text-fg">
                     Welcome back, {firstName || 'student'}
                 </h1>
-                <p className="mt-4 text-base opacity-70 max-w-xl">
+                <p className="mt-3 text-base font-light text-fg-soft max-w-xl">
                     Track every course, prerequisite and grade on your way to graduation.
                 </p>
             </header>
@@ -95,7 +95,7 @@ export const SemesterListView = () => {
                                 animate={{ opacity: 1, x: 0 }}
                                 transition={{ delay: index * 0.04 }}
                                 className={cn(
-                                    "plate flex-shrink-0 w-80 flex flex-col",
+                                    "plate rounded-md flex-shrink-0 w-80 flex flex-col",
                                     isCompleted && "border-t-4 border-t-st-done"
                                 )}
                                 style={{ overflow: 'visible' }}
@@ -105,7 +105,7 @@ export const SemesterListView = () => {
                                         {isCompleted && <CheckCircle2 size={13} className="text-st-done" />}
                                         {semester}
                                     </h2>
-                                    <span className="text-sm text-fg-muted">{credits} Cr</span>
+                                    <span className="text-sm text-fg-muted tabular-nums">{credits} Cr</span>
                                 </div>
 
                                 <SortableContext
