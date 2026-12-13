@@ -5,19 +5,28 @@ import { SemesterListView } from './components/SemesterListView';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { Auth } from './components/Auth';
 
+function LoadingScreen({ message }: { message: string }) {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-page p-4">
+      <div className="plate-raised w-64 rounded-sm overflow-hidden">
+        <div className="label-bar label-ui">Please wait</div>
+        <div className="p-4">
+          <div className="inset h-3 rounded-xs overflow-hidden">
+            <div className="h-full w-1/3 bg-accent animate-[loading-bar_1.1s_ease-in-out_infinite]" />
+          </div>
+          <p className="mt-3 text-xs text-fg-soft">{message}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function CurriculumTracker() {
   const { isLoading: isLoadingSubjects } = useSubjects();
   const { isLoading: isLoadingConfig } = useConfig();
 
   if (isLoadingSubjects || isLoadingConfig) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
-        <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-crimson-violet-500 border-t-transparent"></div>
-          <p className="mt-4 text-slate-600 dark:text-slate-400">Loading curriculum data...</p>
-        </div>
-      </div>
-    );
+    return <LoadingScreen message="Loading curriculum data..." />;
   }
 
   return (
@@ -31,14 +40,7 @@ function AppContent() {
   const { user, isLoading: isAuthLoading } = useAuth();
 
   if (isAuthLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
-        <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-crimson-violet-500 border-t-transparent"></div>
-          <p className="mt-4 text-slate-600 dark:text-slate-400">Loading...</p>
-        </div>
-      </div>
-    );
+    return <LoadingScreen message="Loading..." />;
   }
 
   if (!user) {
