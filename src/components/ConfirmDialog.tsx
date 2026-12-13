@@ -35,7 +35,7 @@ export const ConfirmDialog = ({
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onClick={onClose}
-                        className="fixed inset-0 bg-ink/50 z-[100]"
+                        className="fixed inset-0 bg-ink/40 z-[100]"
                     />
 
                     {/* Dialog */}
@@ -47,7 +47,7 @@ export const ConfirmDialog = ({
                             role="alertdialog"
                             aria-modal="true"
                             aria-label={title}
-                            className="plate-raised max-w-md w-full overflow-hidden"
+                            className="plate-raised rounded-md max-w-md w-full overflow-hidden shadow-[var(--shadow-2)]"
                         >
                             {/* Header */}
                             <div className="label-bar flex items-center justify-between">

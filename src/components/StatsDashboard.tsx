@@ -71,13 +71,13 @@ interface StatCardProps {
 }
 
 const StatCard = ({ label, value, subtext, icon, valueClass, meter }: StatCardProps) => (
-    <div className="plate rounded-sm overflow-hidden flex flex-col">
+    <div className="plate-raised rounded-md overflow-hidden flex flex-col">
         <div className="label-bar flex items-center justify-between">
             <p className="label-ui">{label}</p>
             <span className="text-fg-soft">{icon}</span>
         </div>
         <div className="px-3 py-2">
-            <p className={cn("text-3xl font-medium leading-none text-fg", valueClass)}>{value}</p>
+            <p className={cn("text-[32px] font-light tracking-[-0.64px] leading-none tabular-nums text-fg", valueClass)}>{value}</p>
             <p className="text-[11px] text-fg-muted mt-1">{subtext}</p>
             {meter !== undefined && (
                 <div className="h-1.5 mt-3 rounded-xs overflow-hidden bg-edge-soft" role="meter" aria-valuenow={meter} aria-valuemin={0} aria-valuemax={100} aria-label="Credits completed">
