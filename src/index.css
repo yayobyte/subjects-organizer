@@ -3,83 +3,97 @@
 @variant dark (&:is(.dark *));
 
 /* =====================================================================
-   Design system: flat monochrome "athletic editorial" (see DESIGN.md)
+   Design system: navy + indigo "financial infrastructure" (see DESIGN.md)
    ---------------------------------------------------------------------
-   1. Fixed palette tokens (@theme)        → bg-ink, text-sale, ...
+   1. Fixed palette tokens (@theme)        → bg-indigo, text-ruby, ...
    2. Theme-aware semantic tokens          → bg-plate, text-fg, bg-accent
       (values swap under .dark, so components rarely need dark: pairs)
-   3. Shared primitives (@layer components) → .plate, .inset, .btn, ...
-      Class names are shared with the chrome design branch so the two
-      designs can be compared with the same component markup.
+   3. Shared primitives (@layer components) → .plate, .inset, .btn, .mesh
+      Class names are shared with the other design branches
+      (feat/chrome-restyle, design/nike) so they compare like for like.
    ===================================================================== */
 
 @theme {
-  --font-sans: Inter, Helvetica, Arial, sans-serif;
-  --font-display: Anton, "Arial Narrow", Impact, sans-serif;
+  --font-sans: Inter, "SF Pro Display", system-ui, -apple-system, sans-serif;
 
-  /* Monochrome base */
-  --color-ink: #111111;
-  --color-charcoal: #39393b;
-  --color-ash: #4b4b4d;
-  --color-mute: #707072;
-  --color-stone: #9e9ea0;
-  --color-hairline: #cacacb;
-  --color-hairline-soft: #e5e5e5;
-  --color-soft-cloud: #f5f5f5;
+  /* Ink (deep navy, never pure black) */
+  --color-ink: #0d253d;
+  --color-ink-secondary: #273951;
+  --color-ink-mute: #64748d;
+  --color-brand-dark: #1c1e54;
 
-  /* Semantic accents (used sparingly, only where they carry meaning) */
-  --color-sale: #d30005;
-  --color-success: #007d48;
-  --color-info: #1151ff;
-  --color-accent-teal: #0a7281;
+  /* Indigo: the one CTA color */
+  --color-indigo: #533afd;
+  --color-indigo-deep: #4434d4;
+  --color-indigo-press: #2e2b8c;
+  --color-indigo-soft: #665efd;
+  --color-indigo-subdued: #b9b9f9;
 
-  /* Radius: containers are square, controls are pills.
-     rounded-xs = control (pill); rounded-sm/md/lg = container (square). */
-  --radius-xs: 9999px;
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
+  /* Surfaces & lines */
+  --color-canvas-soft: #f6f9fc;
+  --color-cream: #f5e9d4;
+  --color-hairline: #e3e8ee;
+  --color-hairline-input: #a8c3de;
+
+  /* Gradient-mesh accents */
+  --color-ruby: #ea2261;
+  --color-magenta: #f96bee;
+  --color-lemon: #9b6829;
+
+  /* Radius: tags/inputs 4px, cards 8px, panels 12px. Buttons are pills (.btn). */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
 }
 
-/* Theme-aware values. Light = white catalog, dark = black catalog. */
+/* Theme-aware values. Light = white canvas, dark = deep-navy dashboard shell. */
 :root {
   --page: #ffffff;
-  --plate: #f5f5f5;          /* soft-cloud: columns, stat tiles */
+  --plate: #f6f9fc;          /* canvas-soft: columns, stat tiles */
   --plate-raised: #ffffff;   /* cards, popovers, dialogs */
-  --well: #f5f5f5;           /* inputs, chips (pill) */
-  --edge: #cacacb;           /* 1px hairline */
-  --edge-soft: #e5e5e5;
-  --bar: #f5f5f5;            /* utility strip, hover rows */
-  --fg: #111111;
-  --fg-soft: #39393b;
-  --fg-muted: #707072;
-  --accent: #111111;         /* the one "color": black */
+  --well: #ffffff;           /* inputs */
+  --edge: #e3e8ee;           /* hairline */
+  --edge-soft: #e3e8ee;
+  --edge-input: #a8c3de;
+  --bar: #f6f9fc;            /* student strip, hover rows */
+  --fg: #0d253d;
+  --fg-soft: #273951;
+  --fg-muted: #64748d;
+  --accent: #533afd;
   --accent-fg: #ffffff;
+  --accent-press: #2e2b8c;
+  --shadow-1: 0 1px 3px rgb(0 55 112 / 0.08);
+  --shadow-2: 0 8px 24px rgb(0 55 112 / 0.08), 0 2px 6px rgb(0 55 112 / 0.04);
 
-  --st-done: #007d48;
-  --st-progress: #1151ff;
-  --st-ready: #0a7281;
-  --st-locked: #d30005;
+  --st-done: #1f8a4c;
+  --st-progress: #533afd;
+  --st-ready: #9b6829;
+  --st-locked: #ea2261;
 }
 
 .dark {
-  --page: #111111;
-  --plate: #1c1c1c;
-  --plate-raised: #232323;
-  --well: #2c2c2c;
-  --edge: #4b4b4d;
-  --edge-soft: #39393b;
-  --bar: #1c1c1c;
-  --fg: #ffffff;
-  --fg-soft: #cacacb;
-  --fg-muted: #9e9ea0;
-  --accent: #ffffff;
-  --accent-fg: #111111;
+  --page: #0a1626;
+  --plate: #10213a;
+  --plate-raised: #162b48;
+  --well: #0d1b2e;
+  --edge: #24395a;
+  --edge-soft: #1d3150;
+  --edge-input: #34507a;
+  --bar: #0d1b2e;
+  --fg: #e3e8ee;
+  --fg-soft: #b6c3d4;
+  --fg-muted: #8193ab;
+  --accent: #7a6bff;
+  --accent-fg: #ffffff;
+  --accent-press: #533afd;
+  --shadow-1: 0 1px 3px rgb(0 0 0 / 0.35);
+  --shadow-2: 0 8px 24px rgb(0 0 0 / 0.45), 0 2px 6px rgb(0 0 0 / 0.3);
 
-  --st-done: #1eaa52;
-  --st-progress: #5b85ff;
-  --st-ready: #2bb3c4;
-  --st-locked: #ff4d52;
+  --st-done: #3fcf8e;
+  --st-progress: #8f84ff;
+  --st-ready: #e0a85a;
+  --st-locked: #ff5c8a;
 }
 
 @theme inline {
@@ -114,65 +128,65 @@
   }
   body {
     font-family: var(--font-sans);
+    font-feature-settings: "ss01";
   }
 }
 
 @layer components {
-  /* Flat surface. No shadow, no border: separation comes from the fill. */
+  /* Soft section surface (columns, stat tiles). */
   .plate {
     background-color: var(--plate);
-  }
-
-  /* Card / floating panel: white with a single hairline. */
-  .plate-raised {
-    background-color: var(--plate-raised);
     border: 1px solid var(--edge-soft);
   }
 
-  /* Pill input / chip on the soft-cloud fill. */
+  /* Card / floating panel: white, hairline, soft blue lift. */
+  .plate-raised {
+    background-color: var(--plate-raised);
+    border: 1px solid var(--edge);
+    box-shadow: var(--shadow-1);
+  }
+
+  /* Form input / tag. Radius comes from rounded-xs on the element. */
   .inset {
     background-color: var(--well);
-    border: 1px solid transparent;
-    border-radius: 9999px;
+    border: 1px solid var(--edge-input);
   }
   .inset:focus,
   .inset:focus-within {
-    background-color: var(--plate-raised);
-    outline: 2px solid var(--accent);
-    outline-offset: 0;
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgb(83 58 253 / 0.18);
   }
 
-  /* Main navigation bar: page-colored with an inset hairline underneath. */
+  /* Main navigation bar. */
   .slab {
     background-color: var(--page);
     color: var(--fg);
-    box-shadow: inset 0 -1px 0 var(--edge-soft);
+    border-bottom: 1px solid var(--edge);
   }
 
-  /* Small UI label (sentence case, medium weight). */
+  /* Small UI label / caption. */
   .label-ui {
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 1.5;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: -0.2px;
   }
 
-  /* Section heading row: no fill, hairline underneath. */
+  /* Section heading row: hairline underneath, no fill. */
   .label-bar {
     color: var(--fg);
     border-bottom: 1px solid var(--edge-soft);
-    padding: 10px 12px;
+    padding: 10px 14px;
   }
 
-  /* Campaign display type: tall condensed uppercase. */
+  /* Display headline: thin weight, tight negative tracking. */
   .display-outline {
-    font-family: var(--font-display);
-    font-weight: 400;
-    text-transform: uppercase;
-    line-height: 0.9;
-    letter-spacing: 0;
+    font-weight: 300;
+    letter-spacing: -1.4px;
+    line-height: 1.05;
   }
 
-  /* No cut corners in this design. */
   .chamfer {
     clip-path: none;
   }
@@ -181,93 +195,117 @@
     border-top: 1px solid var(--edge-soft);
   }
 
-  /* ---- Buttons: pills only. Pressed = fades, never lifts. ---- */
+  /* Gradient-mesh band: cream → orange → lavender → indigo → ruby. */
+  .mesh {
+    background-color: #ffffff;
+    background-image:
+      radial-gradient(55% 130% at 0% 0%, #f5e9d4 0%, transparent 60%),
+      radial-gradient(45% 120% at 28% -10%, #ffc58f 0%, transparent 58%),
+      radial-gradient(45% 120% at 58% 10%, #b9b9f9 0%, transparent 62%),
+      radial-gradient(40% 130% at 86% 0%, #533afd 0%, transparent 66%),
+      radial-gradient(35% 110% at 102% 70%, #ea2261 0%, transparent 62%),
+      radial-gradient(30% 90% at 72% 110%, #f96bee 0%, transparent 62%);
+  }
+  .dark .mesh {
+    background-color: #0a1626;
+    background-image:
+      linear-gradient(rgb(10 22 38 / 0.55), rgb(10 22 38 / 0.55)),
+      radial-gradient(55% 130% at 0% 0%, #6b5a3d 0%, transparent 60%),
+      radial-gradient(45% 120% at 28% -10%, #a8582a 0%, transparent 58%),
+      radial-gradient(45% 120% at 58% 10%, #4b4bb0 0%, transparent 62%),
+      radial-gradient(40% 130% at 86% 0%, #533afd 0%, transparent 66%),
+      radial-gradient(35% 110% at 102% 70%, #ea2261 0%, transparent 62%),
+      radial-gradient(30% 90% at 72% 110%, #b0389f 0%, transparent 62%);
+  }
+
+  /* ---- Buttons: tight pills ---- */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 40px;
-    padding: 8px 20px;
+    min-height: 36px;
+    padding: 8px 16px;
     border-radius: 9999px;
     border: 1px solid transparent;
     font-size: 14px;
-    font-weight: 500;
-    line-height: 1.5;
-    transition: background-color 150ms, opacity 150ms, border-color 150ms;
+    font-weight: 400;
+    line-height: 1;
+    transition: background-color 150ms, border-color 150ms, color 150ms;
     cursor: pointer;
   }
-  .btn:active:not(:disabled) {
-    opacity: 0.6;
-  }
   .btn:disabled {
-    opacity: 0.4;
+    opacity: 0.45;
     cursor: not-allowed;
   }
   .btn:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(83 58 253 / 0.3);
   }
 
-  /* Secondary pill (soft-cloud): repeated tool actions like Add Subject */
-  .btn-amber {
-    background-color: var(--well);
-    color: var(--fg);
-  }
-  .btn-amber:hover:not(:disabled) {
-    background-color: var(--edge-soft);
-  }
-
-  /* Primary pill (black): the one main action on screen */
+  /* Primary: filled indigo, one per section */
   .btn-signal {
     background-color: var(--accent);
     color: var(--accent-fg);
   }
   .btn-signal:hover:not(:disabled) {
-    opacity: 0.8;
+    background-color: var(--color-indigo-deep);
+  }
+  .btn-signal:active:not(:disabled) {
+    background-color: var(--accent-press);
   }
 
-  /* Outline pill: neutral / cancel */
+  /* Secondary: indigo outline (repeated actions like Add Subject) */
+  .btn-amber {
+    background-color: var(--plate-raised);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .btn-amber:hover:not(:disabled) {
+    background-color: rgb(83 58 253 / 0.06);
+  }
+
+  /* Neutral: hairline outline */
   .btn-carbon {
     background-color: var(--plate-raised);
     color: var(--fg);
     border-color: var(--edge);
   }
   .btn-carbon:hover:not(:disabled) {
-    border-color: var(--fg);
+    border-color: var(--edge-input);
   }
 
   /* Destructive */
   .btn-alert {
-    background-color: var(--color-sale);
+    background-color: var(--color-ruby);
     color: #ffffff;
   }
   .btn-alert:hover:not(:disabled) {
-    background-color: #780700;
+    background-color: #c81b51;
   }
 
-  /* Circular icon button in the nav */
+  /* Ghost icon button in the nav */
   .slab-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 9999px;
-    background-color: var(--well);
-    color: var(--fg);
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    color: var(--fg-muted);
     transition: background-color 150ms, color 150ms;
   }
   .slab-icon:hover {
-    background-color: var(--edge-soft);
+    color: var(--fg);
+    background-color: var(--plate);
   }
   .slab-icon[aria-pressed="true"] {
-    background-color: var(--accent);
-    color: var(--accent-fg);
+    color: var(--accent);
+    background-color: rgb(83 58 253 / 0.1);
   }
   .slab-icon:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(83 58 253 / 0.3);
   }
 }
 
