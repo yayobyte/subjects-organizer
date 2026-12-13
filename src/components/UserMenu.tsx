@@ -7,7 +7,7 @@ import { ConfirmDialog } from './ConfirmDialog';
 import type { StudentData } from '../types';
 
 const itemClass =
-    'w-full flex items-center gap-3 px-4 py-2.5 text-sm text-left text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors';
+    'w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-left text-fg hover:bg-bar focus-visible:bg-bar focus-visible:outline-none transition-colors';
 
 export const UserMenu = () => {
     const { user, signOut } = useAuth();
@@ -79,9 +79,9 @@ export const UserMenu = () => {
                 aria-label="Account menu"
                 aria-haspopup="menu"
                 aria-expanded={isOpen}
-                className="p-2 text-slate-500 hover:text-crimson-violet-600 dark:text-slate-400 dark:hover:text-crimson-violet-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200"
+                className="slab-icon"
             >
-                <CircleUser size={20} />
+                <CircleUser size={18} />
             </button>
 
             <AnimatePresence>
@@ -92,12 +92,12 @@ export const UserMenu = () => {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -6, scale: 0.98 }}
                         transition={{ duration: 0.15 }}
-                        className="absolute right-0 mt-2 w-64 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl z-[60]"
+                        className="plate absolute right-0 mt-2 w-64 overflow-hidden rounded-sm z-[60] shadow-[3px_3px_0_var(--plate-lo)]"
                     >
                         {user?.email && (
-                            <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800">
-                                <p className="text-xs text-slate-500 dark:text-slate-400">Signed in as</p>
-                                <p className="text-sm font-medium text-slate-900 dark:text-white truncate">{user.email}</p>
+                            <div className="label-bar">
+                                <p className="label-ui text-fg-soft">Signed in as</p>
+                                <p className="text-xs font-bold text-fg truncate mt-0.5">{user.email}</p>
                             </div>
                         )}
 
@@ -113,11 +113,11 @@ export const UserMenu = () => {
                             </button>
                         </div>
 
-                        <div className="py-1 border-t border-slate-200 dark:border-slate-800">
+                        <div className="py-1 dotted-rule">
                             <button
                                 role="menuitem"
                                 onClick={handleSignOut}
-                                className={`${itemClass} text-red-600 dark:text-red-400`}
+                                className={`${itemClass} !text-alert`}
                             >
                                 <LogOut size={16} /> Sign out
                             </button>

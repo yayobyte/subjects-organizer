@@ -29,7 +29,7 @@ export const StudentNameEditor = () => {
 
     if (isEditing) {
         return (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1">
                 <input
                     type="text"
                     value={editValue}
@@ -37,20 +37,22 @@ export const StudentNameEditor = () => {
                     onKeyDown={handleKeyDown}
                     onBlur={handleSave}
                     autoFocus
-                    className="px-2 py-1 text-sm rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-crimson-violet-500"
+                    className="inset rounded-xs px-2 py-0.5 text-xs text-fg w-44"
                     placeholder="Student name"
                 />
                 <button
                     onClick={handleSave}
-                    className="p-1 text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300"
+                    className="p-1 text-st-done hover:brightness-110"
                     title="Save"
+                    aria-label="Save name"
                 >
                     <Check size={16} />
                 </button>
                 <button
                     onClick={handleCancel}
-                    className="p-1 text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+                    className="p-1 text-alert hover:brightness-110"
                     title="Cancel"
+                    aria-label="Cancel editing"
                 >
                     <X size={16} />
                 </button>
@@ -61,11 +63,12 @@ export const StudentNameEditor = () => {
     return (
         <button
             onClick={() => setIsEditing(true)}
-            className="flex items-center gap-2 px-3 py-1.5 text-sm text-slate-600 dark:text-slate-400 hover:text-crimson-violet-600 dark:hover:text-crimson-violet-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200 group"
+            className="flex items-center gap-1.5 px-1 py-0.5 label-ui text-fg hover:text-fg-soft rounded-xs group min-w-0"
             title="Click to edit student name"
         >
-            <span className="font-medium truncate max-w-24 sm:max-w-none">{config.studentName}</span>
-            <Edit2 size={14} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+            <span className="text-fg-soft">Student:</span>
+            <span className="truncate max-w-40 sm:max-w-none">{config.studentName}</span>
+            <Edit2 size={11} className="opacity-50 group-hover:opacity-100 transition-opacity flex-shrink-0" />
         </button>
     );
 };

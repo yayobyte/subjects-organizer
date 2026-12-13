@@ -107,12 +107,12 @@ export const PrerequisiteLines = () => {
     const getLineColor = (status: 'completed' | 'in-progress' | 'missing' | 'current'): string => {
         switch (status) {
             case 'completed':
-                return 'stroke-emerald-500 dark:stroke-emerald-400';
+                return 'stroke-st-done';
             case 'in-progress':
             case 'current':
-                return 'stroke-dark-teal-500 dark:stroke-dark-teal-400';
+                return 'stroke-st-progress dark:stroke-sky';
             case 'missing':
-                return 'stroke-deep-crimson-500 dark:stroke-deep-crimson-400';
+                return 'stroke-st-locked';
         }
     };
 
@@ -214,7 +214,7 @@ export const PrerequisiteLines = () => {
                     orient="auto"
                     markerUnits="strokeWidth"
                 >
-                    <path d="M0,0 L0,6 L9,3 z" className="fill-emerald-500 dark:fill-emerald-400" />
+                    <path d="M0,0 L0,6 L9,3 z" className="fill-st-done" />
                 </marker>
                 <marker
                     id="arrow-in-progress"
@@ -225,7 +225,7 @@ export const PrerequisiteLines = () => {
                     orient="auto"
                     markerUnits="strokeWidth"
                 >
-                    <path d="M0,0 L0,6 L9,3 z" className="fill-dark-teal-500 dark:fill-dark-teal-400" />
+                    <path d="M0,0 L0,6 L9,3 z" className="fill-st-progress dark:fill-sky" />
                 </marker>
                 <marker
                     id="arrow-missing"
@@ -236,7 +236,7 @@ export const PrerequisiteLines = () => {
                     orient="auto"
                     markerUnits="strokeWidth"
                 >
-                    <path d="M0,0 L0,6 L9,3 z" className="fill-deep-crimson-500 dark:fill-deep-crimson-400" />
+                    <path d="M0,0 L0,6 L9,3 z" className="fill-st-locked" />
                 </marker>
             </defs>
 

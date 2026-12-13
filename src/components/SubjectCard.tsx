@@ -173,7 +173,7 @@ export const SubjectCard = ({ subject }: SubjectCardProps) => {
                         : "hover:shadow-[inset_0_2px_0_var(--plate-hi),0_2px_0_var(--plate-lo)]"
                 )}
             >
-                <div className="flex items-center gap-3 h-full">
+                <div className={cn("flex gap-3 h-full", isCompact ? "items-center" : "items-start")}>
                     {/* Status toggle: round control, 22px disc inside a 32px hit area */}
                     <button
                         type="button"
