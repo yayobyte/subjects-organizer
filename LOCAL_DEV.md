@@ -35,8 +35,8 @@ There's no local backend. The dev server serves the React app, which connects st
 ## Tips
 
 - **Testing sign-up quickly**: turn off **Confirm email** in Supabase → Authentication, or confirm users by hand in the dashboard.
-- **Starting over with the default curriculum**: delete your rows from `subjects` in the Supabase Table Editor and reload. An empty account gets `server/data/curriculum.json` again.
-- **Signing out**: there's no button yet. Run `localStorage.clear()` in the browser console and reload, or call `supabase.auth.signOut()`.
+- **Starting over with the default curriculum**: account menu → *Reset to default curriculum*.
+- **Switching accounts**: account menu → *Sign out*.
 
 ## Troubleshooting
 

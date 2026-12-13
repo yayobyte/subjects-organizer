@@ -58,6 +58,7 @@ Visual Curriculum & Prerequisite Tracker: a React app for tracking academic prog
 │   │   ├── StudentNameEditor.tsx
 │   │   ├── ConnectionLinesToggle.tsx
 │   │   ├── DarkModeToggle.tsx
+│   │   ├── UserMenu.tsx             # Export / import / reset / sign out
 │   │   └── ConfirmDialog.tsx
 │   ├── contexts/
 │   │   ├── AuthContext.tsx      # Session, signOut
@@ -157,6 +158,7 @@ npm run lint      # ESLint
 - ✅ One-click status cycling (Missing → In Progress → Completed), blocked while prerequisites are missing
 - ✅ Inline editing of name, credits, grade and prerequisites
 - ✅ Add and delete subjects
+- ✅ Account menu: export/import JSON, reset to default, sign out
 - ✅ GPA, credits and progress stats
 - ✅ Animated prerequisite connection lines with hover highlighting
 - ✅ Dark mode, student name and line visibility saved per user

@@ -4,6 +4,7 @@ import { GraduationCap } from 'lucide-react';
 import { DarkModeToggle } from './DarkModeToggle';
 import { ConnectionLinesToggle } from './ConnectionLinesToggle';
 import { StudentNameEditor } from './StudentNameEditor';
+import { UserMenu } from './UserMenu';
 
 interface LayoutProps {
     children: ReactNode;
@@ -39,6 +40,7 @@ export const Layout = ({ children }: LayoutProps) => {
                             </div>
                             <ConnectionLinesToggle />
                             <DarkModeToggle />
+                            <UserMenu />
                         </div>
                     </div>
                 </div>

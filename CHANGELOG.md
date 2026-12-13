@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **Account menu** (`UserMenu.tsx`) in the navbar: shows the signed-in email, with Export data, Import data, Reset to default curriculum (behind `ConfirmDialog`) and Sign out.
+
+### Changed
+- `SubjectContext.resetData` no longer calls `window.confirm` and returns a promise. Callers confirm first.
+
 ### Fixed
 - **Multi-user saves**: `subjects` is now keyed on `(user_id, id)`, and saves upsert with `onConflict: 'user_id,id'`. Before, a second user couldn't save any course code another user already had, which meant the whole default curriculum. Existing databases need `supabase/migrations/002_subjects_composite_pk.sql`.
 - Deletes in `save()` and `reset()` are filtered by `user_id` instead of relying on RLS alone.

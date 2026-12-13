@@ -45,7 +45,8 @@ App.tsx
                         ├── Navbar
                         │   ├── StudentNameEditor
                         │   ├── ConnectionLinesToggle
-                        │   └── DarkModeToggle
+                        │   ├── DarkModeToggle
+                        │   └── UserMenu    (export, import, reset, sign out)
                         └── SemesterListView
                             ├── StatsOverview      (StatsDashboard.tsx)
                             ├── PrerequisiteLines  (SVG overlay)
@@ -70,7 +71,7 @@ App.tsx
 - If a user has no `config` row, the defaults are used. The row is created on the first change.
 
 **SubjectContext** (`src/contexts/SubjectContext.tsx`)
-- Exposes `subjects`, the update functions (status, grade, credits, name, prerequisites), `addSubject`, `deleteSubject`, `reorderSubjectsInSemester`, plus `exportData`, `importData` and `resetData`.
+- Exposes `subjects`, the update functions (status, grade, credits, name, prerequisites), `addSubject`, `deleteSubject`, `reorderSubjectsInSemester`, plus `exportData`, `importData` and `resetData`. `UserMenu` calls the last three, and `resetData` expects the caller to confirm first.
 - Also holds `hoveredSubjectId`, which the prerequisite-lines overlay uses for highlighting.
 - **Auto-save**: any change to `subjects` triggers `storage.save()` after a 1-second debounce.
 - **Save guards**: nothing is saved while loading, before a successful first load, or when the list is empty. This keeps a failed fetch from wiping the user's rows.
@@ -147,10 +148,8 @@ See [PREREQUISITE_LINES.md](PREREQUISITE_LINES.md) for the full feature doc. In 
 
 ## Known Limitations
 
-1. **No sign-out button.** `AuthContext.signOut()` exists, but no UI calls it.
-2. **No export/import/reset buttons.** `exportData`, `importData` and `resetData` are implemented in `SubjectContext`, but no UI uses them.
-3. **No live sync.** See the Cross-device sync step under Data Flow.
-4. **Legacy scripts.** `scripts/*.js` use the anon key without signing in and don't set `user_id`, so RLS blocks them. They predate the auth migration.
+1. **No live sync.** See the Cross-device sync step under Data Flow.
+2. **Legacy scripts.** `scripts/*.js` use the anon key without signing in and don't set `user_id`, so RLS blocks them. They predate the auth migration.
 
 ## Technology Choices
 

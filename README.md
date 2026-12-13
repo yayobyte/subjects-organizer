@@ -48,6 +48,7 @@ A web app for tracking progress through a university curriculum: 10 semesters of
 ### 📊 Stats & Preferences
 - **Stats overview**: cumulative GPA, credits and overall progress.
 - **Dark mode, student name and line visibility** are stored per user in Supabase, so they follow you across devices.
+- **Backup & restore**: export to and import from `curriculum.json`, or reset to the default curriculum.
 
 ## 🚀 Architecture in Brief
 
@@ -85,6 +86,7 @@ See [PROJECT_SETUP.md](PROJECT_SETUP.md) for details and [DEPLOYMENT.md](DEPLOYM
 - **Click a subject's status** to cycle it: Missing → In Progress → Completed.
 - **Drag cards** to reorder them within a semester.
 - **Toggle the branch icon** in the navbar to show prerequisite lines.
+- **Account menu** (person icon, top right): export your curriculum to JSON, import a JSON file, reset to the default curriculum (asks you to confirm first), or sign out.
 - **Sync**: changes save automatically about 1 second after you stop editing. Other devices see them on their next load (there are no live updates).
 
 ---

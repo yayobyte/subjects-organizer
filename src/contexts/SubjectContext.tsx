@@ -18,7 +18,7 @@ interface SubjectContextType {
     addSubject: (subject: Subject) => void;
     exportData: () => void;
     importData: (jsonData: StudentData) => void;
-    resetData: () => void;
+    resetData: () => Promise<void>;
     isLoading: boolean;
     hoveredSubjectId: string | null;
     setHoveredSubjectId: (id: string | null) => void;
@@ -195,19 +195,18 @@ export const SubjectProvider = ({ children }: { children: ReactNode }) => {
         }
     };
 
+    // Callers are responsible for confirming with the user first (see UserMenu).
     const resetData = async () => {
-        if (window.confirm('Are you sure you want to reset all data? This will reload from curriculum.json.')) {
-            try {
-                await storage.reset();
-                // Reload from storage
-                const loaded = await storage.load();
-                if (loaded) {
-                    setData(loaded);
-                    console.info('✅ Data reset successfully');
-                }
-            } catch (error) {
-                console.error('Failed to reset data:', error);
+        try {
+            await storage.reset();
+            // An empty account loads the default curriculum, which auto-save then persists
+            const loaded = await storage.load();
+            if (loaded) {
+                setData(loaded);
+                console.info('✅ Data reset successfully');
             }
+        } catch (error) {
+            console.error('Failed to reset data:', error);
         }
     };
 

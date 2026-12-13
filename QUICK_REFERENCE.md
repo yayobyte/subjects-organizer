@@ -75,7 +75,6 @@ npm run lint      # ESLint
 5. **Config**: optimistic updates with rollback on failure. Defaults are used until the first change creates the row.
 
 ### Known Gaps (see ARCHITECTURE.md → Known Limitations)
-- There's no sign-out, export, import or reset button in the UI, even though the functions exist.
 - No realtime sync. Other devices see changes on reload.
 
 ### Troubleshooting
