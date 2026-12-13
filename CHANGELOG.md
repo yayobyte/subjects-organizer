@@ -7,6 +7,10 @@ All notable changes to this project will be documented in this file.
 ### Added
 - **Account menu** (`UserMenu.tsx`) in the navbar: shows the signed-in email, with Export data, Import data, Reset to default curriculum (behind `ConfirmDialog`) and Sign out.
 
+### Removed
+- Legacy `scripts/check-supabase-data.js` and `scripts/remigrate-with-prerequisites.js`. RLS blocked them, and the account menu's reset now covers re-seeding.
+- `api/tsconfig.json`, left over from the deleted serverless functions.
+
 ### Changed
 - `SubjectContext.resetData` no longer calls `window.confirm` and returns a promise. Callers confirm first.
 

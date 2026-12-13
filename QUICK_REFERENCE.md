@@ -57,7 +57,6 @@ npm run lint      # ESLint
 /supabase/migrations/     # Upgrades for existing projects
 /api/*.sql                # Legacy single-user migrations only
 /server/data/curriculum.json  # Default curriculum for new accounts
-/scripts/*.js             # Legacy scripts (blocked by RLS)
 /src
   /components             # UI (Auth, SubjectCard, SemesterListView, ...)
   /contexts               # Auth, Config, Subject state

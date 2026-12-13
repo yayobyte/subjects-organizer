@@ -149,7 +149,6 @@ See [PREREQUISITE_LINES.md](PREREQUISITE_LINES.md) for the full feature doc. In 
 ## Known Limitations
 
 1. **No live sync.** See the Cross-device sync step under Data Flow.
-2. **Legacy scripts.** `scripts/*.js` use the anon key without signing in and don't set `user_id`, so RLS blocks them. They predate the auth migration.
 
 ## Technology Choices
 

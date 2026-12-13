@@ -50,12 +50,9 @@ Restart `npm run dev` after editing `.env.local`.
 1. Check that `.env.local` exists and the URL and key are correct.
 2. Make sure the Supabase project isn't paused.
 3. Make sure you're signed in. Unauthenticated requests return nothing under RLS.
-4. Check the console for `row-level security` errors. Re-run `supabase/schema.sql` if the policies or `user_id` columns are missing.
+4. Check the console for `row-level security` errors. If policies or `user_id` columns are missing, apply `supabase/schema.sql` (new project) or the files in `supabase/migrations/` (existing project).
 
 Do **not** disable RLS to work around these errors.
-
-### Legacy scripts
-`scripts/check-supabase-data.js` and `scripts/remigrate-with-prerequisites.js` come from the single-user era. They read `SUPABASE_URL` / `SUPABASE_ANON_KEY` from `.env`, don't sign in, and don't set `user_id`, so RLS blocks them now.
 
 ---
 [ **Back to README** ](README.md) | [ **Quick Reference** ](QUICK_REFERENCE.md) | [ **Project Setup** ](PROJECT_SETUP.md) | [ **Architecture** ](ARCHITECTURE.md)

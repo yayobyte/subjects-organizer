@@ -35,15 +35,10 @@ Visual Curriculum & Prerequisite Tracker: a React app for tracking academic prog
 │   ├── fix-schema.sql           # Added prerequisites/status columns
 │   ├── migration-add-prerequisite-lines.sql
 │   ├── migration-initialize-order-index.sql
-│   ├── run-all-migrations.sql   # Runs the four above (psql \i)
-│   └── tsconfig.json            # Leftover from the removed API functions
+│   └── run-all-migrations.sql   # Runs the four above (psql \i)
 │
 ├── server/data/
 │   └── curriculum.json          # Default curriculum for new accounts
-│
-├── scripts/                     # Legacy single-user maintenance scripts
-│   ├── check-supabase-data.js
-│   └── remigrate-with-prerequisites.js
 │
 ├── src/
 │   ├── components/
