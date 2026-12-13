@@ -1,8 +1,8 @@
 # Architecture Documentation
 
-## System Architecture Overview
+## System Overview
 
-This is a **pure frontend React application** powered directly by **Supabase**. Authentication is handled via Supabase Auth, and data security is enforced at the database level using **Row Level Security (RLS)**.
+This is a **frontend-only React application** backed directly by **Supabase**. Supabase Auth handles identity, and **Row Level Security (RLS)** in PostgreSQL keeps each user's data separate. There are no serverless functions or API routes. The `api/` folder holds only legacy SQL files.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -10,298 +10,169 @@ This is a **pure frontend React application** powered directly by **Supabase**. 
 │                     (React + TypeScript)                     │
 │                                                              │
 │  ┌─────────────────────────────────────────────────────┐   │
-│  │  Application Logic                                  │   │
-│  │  - AuthContext.tsx (User session management)        │   │
-│  │  - storage.ts (Direct Supabase SDK calls)           │   │
-│  │  - configStorage.ts (Direct Supabase SDK calls)     │   │
+│  │  AuthContext     → supabase.auth (session, sign-out) │   │
+│  │  ConfigContext   → lib/configStorage.ts              │   │
+│  │  SubjectContext  → lib/storage.ts                    │   │
 │  └─────────────────────────────────────────────────────┘   │
 └──────────────────────┬──────────────────────────────────────┘
-                       │
-                       │ Supabase Client SDK (w/ JWT)
-                       │ @supabase/supabase-js
+                       │  @supabase/supabase-js
+                       │  (anon key + user's session JWT)
                        ▼
 ┌─────────────────────────────────────────────────────────────┐
-│                  SUPABASE (PostgreSQL)                       │
-│  ┌──────────────────────────────────────────────────────┐  │
-│  │  Services:                                            │  │
-│  │  - Supabase Auth (Identity Management)                │  │
-│  │  - PostgreSQL DB with RLS (Data isolation)            │  │
-│  │                                                       │  │
-│  │  Tables:                                              │  │
-│  │  - subjects (user_id PK, id, name, credits...)       │  │
-│  │  - config (user_id PK, dark_mode, student_name)       │  │
-│  └──────────────────────────────────────────────────────┘  │
+│                         SUPABASE                             │
+│  - Auth: email/password users (auth.users)                   │
+│  - PostgreSQL with RLS:                                      │
+│      subjects (id PK, user_id, name, credits, semester, ...) │
+│      config   (user_id PK, dark_mode, student_name, ...)     │
 └─────────────────────────────────────────────────────────────┘
 ```
+
+The schema is in [`supabase/schema.sql`](supabase/schema.sql).
 
 ## Frontend Architecture
 
 ### Component Hierarchy
 ```
 App.tsx
-├── AuthProvider (AuthContext.tsx)
-│   └── provides: user, session, login(), signUp(), logout()
-│
-├── ConfigProvider (ConfigContext.tsx)
-│   └── provides: darkMode, studentName, showPrerequisiteLines, updateConfig()
-│
-└── SubjectProvider (SubjectContext.tsx)
-    ├── provides: subjects[], addSubject(), updateSubject(), deleteSubject()
-    │
-    └── Layout (Protected by Auth)
-        ├── Auth Screen (if logged out)
-        ├── Header
-        │   ├── StudentNameEditor
-        │   ├── ConnectionLinesToggle
-        │   └── DarkModeToggle
-...
+└── AuthProvider (AuthContext.tsx)
+    └── AppContent
+        ├── loading spinner         (while the session is being restored)
+        ├── <Auth />                (no user: sign-in / sign-up form)
+        └── ConfigProvider          (signed in)
+            └── SubjectProvider
+                └── CurriculumTracker   (spinner until both contexts load)
+                    └── Layout
+                        ├── Navbar
+                        │   ├── StudentNameEditor
+                        │   ├── ConnectionLinesToggle
+                        │   └── DarkModeToggle
+                        └── SemesterListView
+                            ├── StatsOverview      (StatsDashboard.tsx)
+                            ├── PrerequisiteLines  (SVG overlay)
+                            └── per semester (10 columns):
+                                ├── SubjectCard[]  (sortable via @dnd-kit)
+                                │   └── PrerequisiteEditor
+                                └── AddSubjectButton
 ```
+
+`ConfigProvider` and `SubjectProvider` mount only after sign-in, so they always load data for an authenticated user.
 
 ### State Management
 
 **AuthContext** (`src/contexts/AuthContext.tsx`)
-- Manages: `user` session, `isLoading`
-- Storage: Supabase Auth
+- Exposes `session`, `user`, `signOut()` and `isLoading`.
+- Restores the session with `supabase.auth.getSession()` and subscribes to `onAuthStateChange`.
+- Sign-in and sign-up calls live in `src/components/Auth.tsx`, not in the context.
 
 **ConfigContext** (`src/contexts/ConfigContext.tsx`)
-- Manages: `darkMode`, `studentName`, `showPrerequisiteLines`
-- Storage: Supabase `config` table (user-specific via RLS)
+- Exposes `config` (`darkMode`, `studentName`, `showPrerequisiteLines`), `updateDarkMode`, `updateStudentName`, `updateShowPrerequisiteLines` and `resetConfig`.
+- Updates are optimistic: the UI changes first, the change is upserted to `config`, and the UI rolls back if the save fails.
+- If a user has no `config` row, the defaults are used. The row is created on the first change.
 
 **SubjectContext** (`src/contexts/SubjectContext.tsx`)
-- Manages: `subjects[]` array
-- Storage: Supabase `subjects` table (user-specific via RLS)
-- Features: Auto-save (1s debounce), automatic backup fallback
-...
+- Exposes `subjects`, the update functions (status, grade, credits, name, prerequisites), `addSubject`, `deleteSubject`, `reorderSubjectsInSemester`, plus `exportData`, `importData` and `resetData`.
+- Also holds `hoveredSubjectId`, which the prerequisite-lines overlay uses for highlighting.
+- **Auto-save**: any change to `subjects` triggers `storage.save()` after a 1-second debounce.
+- **Save guards**: nothing is saved while loading, before a successful first load, or when the list is empty. This keeps a failed fetch from wiping the user's rows.
+
+### Data Layer (`src/lib/`)
+
+| File | Purpose |
+|---|---|
+| `supabase.ts` | Creates the Supabase client from `VITE_SUPABASE_*` or `NEXT_PUBLIC_SUPABASE_*` env vars. |
+| `storage.ts` | `SupabaseStorageAdapter`: `load()`, `save()`, `reset()` for `subjects`. Maps snake_case DB columns to the `Subject` type. |
+| `configStorage.ts` | `SupabaseConfigStorageAdapter`: `load()`, `save()`, `update()` for `config`. |
+
+**How `save()` syncs the full list:**
+1. Delete the user's rows whose `id` is not in the current list (RLS limits this to the user's own rows).
+2. Upsert every current subject with `user_id`, `order_index` and a `completed` flag derived from `status`.
+
+## Data Flow
+
+1. **Startup**
    ```
-   Sign-in → App Mount → Contexts Fetch → Direct DB Queries → Render
+   Session restored → ConfigProvider + SubjectProvider mount
+     → SELECT config / subjects (RLS-scoped) → render
+   ```
+   If the user has no subjects yet, `storage.load()` returns `server/data/curriculum.json`, and the first auto-save writes it to the user's rows.
+
+2. **User action (e.g., edit a grade)**
+   ```
+   Input → context setter → local state updates → 1s debounce → delete-missing + upsert
    ```
 
-2. **User Action (e.g., edit grade)**
+3. **Cross-device sync**
    ```
-   User Input → Context Method → Update Local State → Debounced API POST
+   Device A: edit → saved to Supabase
+   Device B: next page load → reads latest rows
    ```
+   There are no Supabase Realtime subscriptions, so an open tab won't see edits made elsewhere until it reloads.
 
-3. **Cross-Device Sync**
-   ```
-   Device A: Update → API POST → Database
-   Device B: Refresh → API GET → Latest Data
-   ```
+## Security Model
 
-## Backend Architecture (Serverless Functions)
+- The anon key is public by design. Security comes from RLS, not from hiding the key.
+- Both tables have RLS enabled with a `FOR ALL` policy: `USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id)`.
+- `user_id` defaults to `auth.uid()`, and the app also sets it explicitly on every upsert.
+- Never turn RLS off to "fix" a missing-data problem. With RLS off, every user can read and overwrite everyone else's rows.
 
-We use **Supabase Auth** and the **Supabase JS Client** directly in the browser.
+## Prerequisites: Two Sources
 
-### Authentication Flow
-1. User logs in/registers via the `Auth.tsx` component.
-2. `supabase.auth.signInWithPassword` returns a JWT token.
-3. The Supabase Client automatically attaches this JWT to all subsequent requests.
-
-### Data Isolation
-All tables use `user_id` columns linked to `auth.users.id`.
-`Row Level Security (RLS)` is enabled to ensure users can only see and edit their own rows.
-
-```sql
-CREATE POLICY "user_exclusive_access" ON subjects
-FOR ALL USING (auth.uid() = user_id);
-```
-
-### Why Store Prerequisites in Database?
-
-**Option 1: Hardcoded in Frontend** (`src/data.ts`)
-- Fast, no API call
-- But: Can't edit via UI
-- **Used for:** Static prerequisite map
-
-**Option 2: Store in Database** (current)
-- User can edit prerequisites
-- Syncs across devices
-- **Used for:** User's subject prerequisites
-
-Both coexist: `data.ts` has the official curriculum prerequisites, database stores user's actual prerequisite requirements (can be customized).
-
-## Performance Considerations
-
-### Frontend Optimizations
-- **Debounced saves**: 1 second delay before API call
-- **Optimistic updates**: UI updates immediately
-- **Memoization**: React.useMemo for expensive calculations
-- **Lazy loading**: Components loaded on demand
-
-### Backend Optimizations
-- **Database indexes**: On `semester` and `completed` fields
-- **Batch operations**: Insert multiple subjects in one query
-- **Connection pooling**: Supabase handles automatically
-- **Edge caching**: Vercel CDN for static assets
-
-### Data Transfer
-- **Average subject**: ~200 bytes
-- **60 subjects**: ~12 KB
-- **Compressed (gzip)**: ~3 KB
-- Network overhead: Minimal
-
-## Security Considerations
-
-### Current Security Model
-
-⚠️ **Private Access Enabled**
-
-- RLS enabled: `ALTER TABLE subjects ENABLE ROW LEVEL SECURITY;`
-- Users must log in.
-- RLS policies ensure data isolation.
-- `VITE_SUPABASE_ANON_KEY` is public (standard for Supabase).
-
-### For Production/Multi-User
-
-Would need to add:
-1. **Authentication** (Supabase Auth)
-2. **Row Level Security** policies
-3. **User-specific data isolation**
-
-Example RLS policy:
-```sql
-CREATE POLICY "Users can only see own subjects"
-ON subjects FOR SELECT
-USING (auth.uid() = user_id);
-```
-
-## Error Handling Strategy
-
-### API Level
-```typescript
-try {
-    const { data, error } = await supabase.from('subjects').select('*');
-    if (error) throw error;
-    return res.json({ subjects: data });
-} catch (error) {
-    console.error('Database error:', error);
-    return res.status(500).json({
-        error: 'Database operation failed',
-        details: error.message
-    });
-}
-```
-
-### Frontend Level
-```typescript
-try {
-    const response = await fetch('/api/curriculum');
-    if (!response.ok) throw new Error('Failed to load');
-    return await response.json();
-} catch (error) {
-    console.error('API error:', error);
-    return null; // Use cached/default data
-}
-```
-
-### User Experience
-- Errors logged to console (dev mode)
-- User sees graceful fallback
-- Data persists in database even if frontend fails
-
-## Monitoring & Debugging
-
-### Development
-- Browser console: Frontend errors
-- Terminal: Vercel dev server logs
-- Network tab: API requests/responses
-
-### Production
-- **Vercel Dashboard**: Function logs, errors, performance
-- **Supabase Dashboard**: Query logs, slow queries, database size
-- **Browser DevTools**: Client-side errors
-
-## Future Scalability
-
-### Current Limits
-- **Database**: 500 MB (Supabase free tier)
-- **API**: 100 GB bandwidth/month (Vercel free tier)
-- **Users**: Single user (no auth)
-
-### Scaling Plan
-1. Add authentication → Multi-user support
-2. Implement RLS → Data isolation
-3. Add caching layer → Redis/KV store
-4. Optimize queries → Materialized views
-5. Add monitoring → Error tracking service
-
-## Technology Choices Summary
-
-| Component | Technology | Why |
-|-----------|-----------|-----|
-| Frontend Framework | React 19 | Component-based, mature ecosystem |
-| Language | TypeScript | Type safety, better DX |
-| Build Tool | Vite | Fast HMR, modern |
-| Styling | Tailwind CSS v4 | Utility-first, customizable |
-| Database | Supabase (PostgreSQL) | Relational, free tier, managed |
-| API | Vercel Serverless | No server mgmt, auto-scale |
-| Deployment | Vercel | Git-based, zero config |
-| State | React Context | Simple, no redux needed |
+- **`src/data.ts`**: a hardcoded `PREREQUISITES_MAP` of the official curriculum, and `getSortedSemesters()`, which returns the 10 semester names. Only `getSortedSemesters()` is imported by the UI right now. The map is kept for reference.
+- **`subjects.prerequisites` (DB)**: the prerequisites each user actually has. These can be edited with `PrerequisiteEditor` and drive the locked/available colors and the connection lines.
 
 ## Prerequisite Lines Visualization
 
-### Overview
-Visual SVG-based connection lines showing prerequisite relationships between subjects.
+See [PREREQUISITE_LINES.md](PREREQUISITE_LINES.md) for the full feature doc. In short:
 
-### Architecture
-```
-SemesterListView (relative container with .semester-scroll-container class)
-  ├── PrerequisiteLines Component
-  │   ├── SVG overlay (absolute, full width/height, z-index: 1)
-  │   ├── Position calculation (getBoundingClientRect)
-  │   ├── Bezier curve generation
-  │   └── Animated <path> elements
-  └── Subject Cards (data-subject-id attributes)
-```
+- `PrerequisiteLines` draws an absolutely positioned SVG overlay inside the semester scroll container.
+- It finds cards by their `data-subject-id` attribute and positions them with `getBoundingClientRect()`, adjusted for `scrollLeft`.
+- Each line is a cubic bezier from the prerequisite's right edge to the dependent's left edge, animated with Framer Motion `pathLength`.
+- Line color: green = completed prerequisite, teal = in progress, red dashed = missing.
+- Positions are recalculated (debounced) on scroll and resize. The overlay renders only when `config.showPrerequisiteLines` is true.
 
-### Implementation Details
+## Performance
 
-**Position Calculation**:
-- Uses `querySelector` with `data-subject-id` to find cards
-- `getBoundingClientRect()` for precise positioning
-- Calculates relative to scroll container bounds
-- Accounts for `scrollLeft` to handle horizontal scrolling
+- Debounced saves (1 s) and optimistic UI updates.
+- `useMemo` for derived data such as stats and line connections.
+- Vite `manualChunks` split React, Supabase, Framer Motion and dnd-kit into separate vendor bundles (`vite.config.ts`).
+- The data is small: about 60–100 subjects at roughly 200 bytes each.
 
-**Curve Generation**:
-```typescript
-M ${from.x} ${from.y}  // Move to prerequisite card right edge
-C ${controlPoint1},    // Bezier control point 1
-  ${controlPoint2},    // Bezier control point 2
-  ${to.x} ${to.y}     // End at subject card left edge
-```
+## Error Handling
 
-**Color Mapping**:
-- Green (`emerald-500`): Completed prerequisite
-- Teal (`dark-teal-500`): In-progress prerequisite
-- Red (`deep-crimson-500`): Missing/locked prerequisite (dashed)
+- Storage adapters log errors and either return `null` (on load) or rethrow (on save).
+- `SubjectContext` catches save errors and logs them to the console. The user sees no message, and local state is kept.
+- `configStorage.load()` falls back to default settings when it hits an error.
+- Auth errors from Supabase are shown inline on the `Auth` form.
 
-**Performance**:
-- Debounced recalculation (100ms) on scroll/resize
-- `requestAnimationFrame` for smooth rendering
-- Memoized connections array
-- Only renders when `config.showPrerequisiteLines === true`
+## Known Limitations
 
-**Animations**:
-- Framer Motion `pathLength` animation (0 → 1)
-- Fade in/out transitions (300ms)
-- Stroke-dashoffset effect for drawing animation
+1. **Course codes must be unique across all users.** `subjects.id` (the course code) is the only primary key, and `save()` upserts with `onConflict: 'id'`. If two users both have `IS304`, the second user's upsert matches the first user's row, RLS rejects it, and the second user's save fails. That includes the default curriculum, which every new account starts from. Fixing this needs a composite key `(user_id, id)` and `onConflict: 'user_id,id'` in `storage.ts`.
+2. **No sign-out button.** `AuthContext.signOut()` exists, but no UI calls it.
+3. **No export/import/reset buttons.** `exportData`, `importData` and `resetData` are implemented in `SubjectContext`, but no UI uses them.
+4. **Unscoped delete in `save()` and `reset()`.** These queries have no `user_id` filter and depend on RLS alone. They are safe only while RLS is enabled.
+5. **No live sync.** See the Cross-device sync step under Data Flow.
+6. **Legacy scripts.** `scripts/*.js` use the anon key without signing in and don't set `user_id`, so RLS blocks them. They predate the auth migration.
 
-### Database Schema
-```sql
-ALTER TABLE config
-ADD COLUMN show_prerequisite_lines BOOLEAN DEFAULT FALSE;
-```
+## Technology Choices
 
-### API Changes
-Updated `/api/config` endpoints to include `show_prerequisite_lines` field in GET/POST/PATCH operations.
+| Component | Technology | Why |
+|---|---|---|
+| UI | React 19 | Component model, mature ecosystem |
+| Language | TypeScript | Type safety |
+| Build | Vite 7 | Fast HMR, simple config |
+| Styling | Tailwind CSS v4 | Utility-first, custom palette |
+| Animation | Framer Motion | Declarative animations, SVG path drawing |
+| Drag & drop | @dnd-kit | Accessible sortable lists |
+| Auth + DB | Supabase | Managed Postgres, built-in auth, RLS |
+| Hosting | Vercel | Static hosting with deploy-on-push |
+| State | React Context | Small app, no need for Redux |
 
-## Documentation Map
+## Monitoring & Debugging
 
-- **PROJECT_SETUP.md**: Setup and getting started
-- **ARCHITECTURE.md**: This file - system design
-- **DEPLOYMENT.md**: Deployment guide
-- **LOCAL_DEV.md**: Local development
-- **PREREQUISITE_LINES.md**: Prerequisite visualization feature details
-- **README.md**: User-facing features
+- **Browser console**: storage and config logs (`✅ Data saved to Supabase`, `[ConfigContext] ...`).
+- **Network tab**: requests to `https://<project>.supabase.co/rest/v1/...`.
+- **Supabase Dashboard**: table editor, auth users, logs, RLS policies.
+- **Vercel Dashboard**: build logs. There are no runtime functions.
 
 ---
 [ **Back to README** ](README.md) | [ **Quick Reference** ](QUICK_REFERENCE.md) | [ **Project Setup** ](PROJECT_SETUP.md) | [ **Deployment** ](DEPLOYMENT.md)

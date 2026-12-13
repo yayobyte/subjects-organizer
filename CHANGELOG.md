@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- `supabase/schema.sql`: one setup script for the auth-era schema (tables, `user_id` defaults, RLS policies with `WITH CHECK`).
+
+### Documentation
+- Rewrote README, ARCHITECTURE, DEPLOYMENT, LOCAL_DEV, PROJECT_SETUP and QUICK_REFERENCE to match the frontend-only Supabase architecture.
+- Removed stale references to Vercel functions, `npm run dev:vercel` and advice to disable RLS.
+- Documented known limitations: global `subjects.id` primary key, no sign-out/export/import/reset UI, legacy scripts blocked by RLS.
+
 ## [1.3.0] - 2026-02-25
 
 ### Added - Supabase Authentication & RLS

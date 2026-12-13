@@ -2,143 +2,105 @@
 
 ## 🚀 For New AI Context
 
-**IMPORTANT**: This project uses **Supabase PostgreSQL** database, NOT local JSON files or Vercel Postgres.
+**IMPORTANT**: This is a **frontend-only** React app. It talks **directly to Supabase** (Auth + PostgreSQL with RLS). There are **no** serverless functions, no Express server and no `dev:vercel` script.
 
-### Tech Stack Summary
-- **Frontend**: React 19 + TypeScript + Vite + Tailwind CSS v4
-- **Auth**: Supabase Auth (Email/Password)
-- **Database**: Supabase (PostgreSQL) + Row Level Security (RLS)
-- **Deployment**: Vercel (Static Frontend)
-- **State**: React Context API (Auth, Subject, Config)
+### Tech Stack
+- **Frontend**: React 19 + TypeScript + Vite 7 + Tailwind CSS v4
+- **Auth**: Supabase Auth (email/password)
+- **Database**: Supabase PostgreSQL + Row Level Security
+- **Hosting**: Vercel (static)
+- **State**: React Context (`AuthContext`, `ConfigContext`, `SubjectContext`)
 
-### Database Tables
+### Database Tables (see `supabase/schema.sql`)
 
-**`subjects`** table:
-- `id` (TEXT): Subject code
-- `user_id` (UUID, PK): Link to `auth.users`
-- `name` (TEXT): Subject name
-- `credits` (INTEGER): Credit hours
-- `semester` (TEXT): e.g., "Semestre 1"
-- `grade` (REAL): Numeric grade
-- `status` (TEXT): 'completed' | 'in-progress' | 'missing' | 'current'
-- `prerequisites` (TEXT[]): Array of prerequisite subject IDs
+**`subjects`**
+- `id` (TEXT, PK): course code
+- `user_id` (UUID): → `auth.users`
+- `name`, `credits`, `semester`, `grade` (REAL, nullable)
+- `status` (TEXT): `completed` | `in-progress` | `missing` | `current`
+- `completed` (BOOLEAN), `order_index` (INTEGER)
+- `prerequisites` (TEXT[])
 
-**`config`** table:
-- `user_id` (UUID, PK): Link to `auth.users`
-- `dark_mode` (BOOLEAN): Dark mode preference
-- `student_name` (TEXT): Student's name
-- `show_prerequisite_lines` (BOOLEAN): Connection lines visibility
+**`config`**
+- `user_id` (UUID, PK): → `auth.users`
+- `dark_mode`, `student_name`, `show_prerequisite_lines`
 
-### API Integration
-Communication is **direct via the Supabase Client SDK**.
+RLS on both tables: `auth.uid() = user_id`.
 
-- `supabase.from('subjects').select('*')`
-- `supabase.from('config').maybeSingle()`
-- `supabase.auth.signInWithPassword(...)`
-- `supabase.auth.signUp(...)`
+### Supabase Calls in the Code
+- `supabase.auth.signInWithPassword` / `signUp` (`components/Auth.tsx`)
+- `supabase.auth.getSession` / `onAuthStateChange` / `signOut` (`contexts/AuthContext.tsx`)
+- `from('subjects').select('*').order('order_index')`, plus delete-missing and `upsert(..., { onConflict: 'id' })` (`lib/storage.ts`)
+- `from('config').select(...).eq('user_id', ...).maybeSingle()` and `upsert(..., { onConflict: 'user_id' })` (`lib/configStorage.ts`)
 
 ### Environment Variables
 
-Required in `.env.local` (local) and Vercel Dashboard (production):
-
+In `.env.local` (local) and in the Vercel dashboard (production):
 ```bash
 VITE_SUPABASE_URL=https://xxx.supabase.co
 VITE_SUPABASE_ANON_KEY=eyJhbGciOi...
 ```
+The `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` names also work.
 
-### Development Commands
-
+### Commands
 ```bash
-npm run dev          # Start local development
-npm run build        # Build for production (optimized)
+npm run dev       # Local dev at http://localhost:5173
+npm run build     # Production build (no type-check; use `npx tsc -b`)
+npm run preview   # Preview the build
+npm run lint      # ESLint
 ```
 
 ### File Structure
-
 ```
-/api                 # Serverless functions
-  /curriculum.ts     # Subjects CRUD
-  /config.ts         # Config CRUD
-  /health.ts         # Health check
-  /init-db.sql       # Database schema
-  /tsconfig.json     # TypeScript config
-
-/src                 # React app
-  /components        # UI components
-  /contexts          # React Context (state)
-  /lib               # API clients
-  /data.ts           # Prerequisites map
-  /types.ts          # TypeScript types
-
-/scripts             # Utility scripts
-  /remigrate-with-prerequisites.js
-  /check-supabase-data.js
-  /fix-schema.sql
-
-/.env.local          # Local Supabase credentials
-/vercel.json         # Vercel configuration
-/package.json        # Dependencies
+/supabase/schema.sql      # Current schema + RLS (run this)
+/api/*.sql                # Legacy single-user migrations only
+/server/data/curriculum.json  # Default curriculum for new accounts
+/scripts/*.js             # Legacy scripts (blocked by RLS)
+/src
+  /components             # UI (Auth, SubjectCard, SemesterListView, ...)
+  /contexts               # Auth, Config, Subject state
+  /lib                    # supabase client + storage adapters
+  /data.ts                # Semester list + reference prerequisite map
+  /types.ts               # Subject, StudentData, SubjectStatus
+/vercel.json              # Static Vite build config
 ```
 
-### Key Implementation Details
+### Key Behaviors
+1. **Auth gate**: `App.tsx` shows `<Auth />` until there's a user. The data providers mount only after sign-in.
+2. **Auto-save**: subject changes are saved 1 s after the last edit. Each save deletes rows that are no longer in the list, then upserts the rest.
+3. **Save guards**: nothing is saved before a successful load or when the list is empty.
+4. **Starter data**: a user with no subjects gets `server/data/curriculum.json`.
+5. **Config**: optimistic updates with rollback on failure. Defaults are used until the first change creates the row.
 
-1. **Architecture**: Client-direct to Supabase (no server functions)
-2. **Security**: Row Level Security (RLS) handles user data isolation
-3. **Prerequisites**: Stored as PostgreSQL `TEXT[]` array
-4. **Auth**: Handled via `AuthContext.tsx`
-5. **Auto-save**: Local state updates instantly, background DB save debounced
-6. **Smart Fallback**: New accounts receive default curriculum from `curriculum.json` automatically
-
-### Common Tasks
-
-**Check database data:**
-```bash
-node scripts/check-supabase-data.js
-```
-
-**Migrate data from JSON:**
-```bash
-node scripts/remigrate-with-prerequisites.js
-```
-
-**Add missing columns to database:**
-Run `scripts/fix-schema.sql` in Supabase SQL Editor
-
-**Deploy to production:**
-```bash
-git push origin master  # Auto-deploys via Vercel
-```
+### Known Gaps (see ARCHITECTURE.md → Known Limitations)
+- `subjects.id` is a global PK, so two users can't share a course code.
+- There's no sign-out, export, import or reset button in the UI, even though the functions exist.
+- No realtime sync. Other devices see changes on reload.
 
 ### Troubleshooting
+- **No data**: make sure you're signed in, the env vars are correct and `supabase/schema.sql` has been applied.
+- **RLS violation on save**: another user already owns that course code (see Known Gaps).
+- **Blank page in production**: env vars weren't set at build time. Set them and redeploy.
 
-**No data showing:**
-- Check Supabase RLS is disabled: `ALTER TABLE subjects DISABLE ROW LEVEL SECURITY;`
-- Verify environment variables in Vercel
-- Check browser console for errors
-
-**API returns TypeScript code:**
-- Ensure `api/tsconfig.json` exists
-- Restart Vercel dev server
-
-**Can't connect locally:**
-- Use `npm run dev:vercel` not `npm run dev`
-- Check `.env.local` has correct credentials
+### ⚠️ Don'ts
+- Don't disable RLS.
+- Don't use the `service_role` key in the frontend.
+- Don't look for `api/*.ts` or `server/index.js`. They were removed.
 
 ### Documentation Files
-
-- **PROJECT_SETUP.md**: Complete setup guide
-- **ARCHITECTURE.md**: System design and decisions
-- **DEPLOYMENT.md**: Step-by-step deployment
-- **LOCAL_DEV.md**: Local development setup
-- **COLOR_SYSTEM.md**: Color-coded status system documentation
-- **README.md**: User-facing features
-- **QUICK_REFERENCE.md**: This file
+- **README.md**: overview and getting started
+- **PROJECT_SETUP.md**: full setup and project structure
+- **ARCHITECTURE.md**: design, data flow, security, limitations
+- **DEPLOYMENT.md**: Supabase + Vercel deployment
+- **LOCAL_DEV.md**: local development
+- **COLOR_SYSTEM.md**, **PREREQUISITES_FEATURE.md**, **PREREQUISITE_LINES.md**: feature details
+- **CHANGELOG.md**: history
 
 ### Data Model
 
-Frontend expects subjects in this format:
+Frontend (`src/types.ts`):
 ```typescript
-{
+interface Subject {
   id: string;
   name: string;
   semester: string;
@@ -146,40 +108,11 @@ Frontend expects subjects in this format:
   status: 'completed' | 'in-progress' | 'missing' | 'current';
   grade?: number | string;
   prerequisites?: string[];
+  orderIndex?: number;
 }
 ```
 
-Database stores in this format:
-```typescript
-{
-  id: string;
-  name: string;
-  semester: string;
-  credits: number;
-  status: string;
-  grade: number | null;
-  completed: boolean;
-  order_index: number;
-  prerequisites: string[];  // PostgreSQL array
-}
-```
-
-API layer handles transformation between these formats.
-
-### Critical Notes
-
-⚠️ **DO NOT**:
-- Look for `server/index.js` (removed - was Express server)
-- Look for `server/data/*.json` (removed - was local storage)
-- Try to use Vercel Postgres (discontinued by Vercel)
-- Use `npm run dev` for testing API (won't work)
-
-✅ **DO**:
-- Use Supabase for all database operations
-- Use `npm run dev:vercel` for local development with API
-- Store environment variables in `.env.local` and Vercel Dashboard
-- Run migration scripts when database schema changes
-- Check both PROJECT_SETUP.md and ARCHITECTURE.md for details
+Database row: the same fields in snake_case, plus `user_id`, `completed` and `order_index`. `lib/storage.ts` maps between the two.
 
 ---
 [ **Back to README** ](README.md) | [ **Project Setup** ](PROJECT_SETUP.md) | [ **Architecture** ](ARCHITECTURE.md) | [ **Deployment** ](DEPLOYMENT.md)
