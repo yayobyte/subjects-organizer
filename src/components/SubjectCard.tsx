@@ -35,7 +35,9 @@ export const SubjectCard = ({ subject }: SubjectCardProps) => {
 
     const style = {
         transform: CSS.Transform.toString(transform),
-        transition,
+        // dnd-kit owns the transform transition: none for the dragged card (so it
+        // tracks the pointer 1:1), a short slide for the cards making room.
+        transition: isDragging ? 'none' : transition,
         zIndex: isDragging ? 50 : undefined,
     };
 
@@ -165,7 +167,7 @@ export const SubjectCard = ({ subject }: SubjectCardProps) => {
                     zIndex: isDragging ? 50 : 'auto',
                 }}
                 className={cn(
-                    "plate-raised group rounded-sm border-l-4 px-3 py-2 w-full flex flex-col transition-[transform,box-shadow] duration-150",
+                    "plate-raised group rounded-sm border-l-4 px-3 py-2 w-full flex flex-col transition-colors duration-150",
                     status.edge,
                     isCompact ? "h-20 justify-center" : "min-h-32",
                     isDragging
