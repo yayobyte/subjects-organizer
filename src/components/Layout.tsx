@@ -12,45 +12,44 @@ interface LayoutProps {
 
 export const Layout = ({ children }: LayoutProps) => {
     return (
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-50 font-sans transition-colors duration-300">
-            {/* Background Gradients for Premium Feel */}
-            <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-                <div className="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-crimson-violet-400/20 rounded-full blur-[120px]" />
-                <div className="absolute bottom-[-10%] left-[-5%] w-[500px] h-[500px] bg-dark-teal-400/20 rounded-full blur-[120px]" />
-            </div>
-
-            <nav className="sticky top-0 z-50 w-full border-b border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-black/70 backdrop-blur-lg border-white/20 shadow-xl">
-                <div className="w-full px-4 sm:px-6 lg:px-8">
-                    <div className="flex justify-between items-center h-16">
-                        <div className="flex items-center gap-2">
-                            <div className="p-2 bg-gradient-to-br from-crimson-violet-500 to-deep-crimson-600 rounded-lg shadow-lg">
-                                <GraduationCap className="w-6 h-6 text-white" />
+        <div className="min-h-screen bg-page text-fg font-sans transition-colors duration-200">
+            <header className="sticky top-0 z-50 w-full">
+                {/* Primary command bar */}
+                <nav className="slab border-b border-carbon-lo">
+                    <div className="w-full px-3 sm:px-6 h-12 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2 min-w-0">
+                            <div className="flex items-center justify-center w-8 h-8 rounded-xs bg-amber text-carbon border border-carbon-lo shadow-[inset_0_1px_0_rgb(255_255_255/0.5)]">
+                                <GraduationCap className="w-5 h-5" />
                             </div>
-                            <span className="hidden md:inline font-bold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-300">
+                            <span className="text-[13px] font-bold tracking-[0.5px] uppercase text-nav-gold">
                                 AcademicPath
                             </span>
-                            <div className="md:hidden">
-                                <StudentNameEditor />
-                            </div>
                         </div>
 
-                        <div className="flex items-center gap-4">
-                            <div className="hidden md:block">
-                                <StudentNameEditor />
-                            </div>
+                        <div className="flex items-center gap-1">
                             <ConnectionLinesToggle />
                             <DarkModeToggle />
                             <UserMenu />
                         </div>
                     </div>
-                </div>
-            </nav>
+                </nav>
 
-            <main className="relative z-10 w-full px-4 sm:px-6 lg:px-8 py-8">
+                {/* Secondary strip */}
+                <div className="bg-bar border-b border-edge shadow-[0_1px_0_var(--plate-lo)]">
+                    <div className="w-full px-3 sm:px-6 h-9 flex items-center justify-between gap-3">
+                        <StudentNameEditor />
+                        <span className="hidden sm:inline label-ui text-fg-soft">
+                            Drag subjects to reorder within a semester
+                        </span>
+                    </div>
+                </div>
+            </header>
+
+            <main className="relative w-full px-3 sm:px-6 py-6">
                 <motion.div
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4 }}
+                    transition={{ duration: 0.25 }}
                 >
                     {children}
                 </motion.div>
