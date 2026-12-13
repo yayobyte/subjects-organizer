@@ -3,91 +3,103 @@
 @variant dark (&:is(.dark *));
 
 /* =====================================================================
-   Design system: bevelled "console chrome" (see DESIGN.md)
+   Design system: flat monochrome "athletic editorial" (see DESIGN.md)
    ---------------------------------------------------------------------
-   1. Fixed palette tokens (@theme)        → bg-canvas, text-amber, ...
-   2. Theme-aware semantic tokens          → bg-plate, text-fg, ...
+   1. Fixed palette tokens (@theme)        → bg-ink, text-sale, ...
+   2. Theme-aware semantic tokens          → bg-plate, text-fg, bg-accent
       (values swap under .dark, so components rarely need dark: pairs)
-   3. Chrome primitives (@layer components) → .plate, .inset, .slab, ...
+   3. Shared primitives (@layer components) → .plate, .inset, .btn, ...
+      Class names are shared with the chrome design branch so the two
+      designs can be compared with the same component markup.
    ===================================================================== */
 
 @theme {
-  --font-sans: Arial, Helvetica, sans-serif;
+  --font-sans: Inter, Helvetica, Arial, sans-serif;
+  --font-display: Anton, "Arial Narrow", Impact, sans-serif;
 
-  /* Chrome (cool, structural) */
-  --color-canvas: #7a8aba;
-  --color-periwinkle: #8ba1d4;
-  --color-sky: #9fbee7;
-  --color-lavender: #acace7;
-  --color-ice: #c0d5e6;
-  --color-chrome-indigo: #3d4f97;
-  --color-muted-indigo: #60619c;
-  --color-hairline: #5a5f8c;
-  --color-platinum: #dedede;
-  --color-carbon: #21242e;
-  --color-carbon-hi: #2b2f3d;
-  --color-carbon-lo: #14161d;
+  /* Monochrome base */
+  --color-ink: #111111;
+  --color-charcoal: #39393b;
+  --color-ash: #4b4b4d;
+  --color-mute: #707072;
+  --color-stone: #9e9ea0;
+  --color-hairline: #cacacb;
+  --color-hairline-soft: #e5e5e5;
+  --color-soft-cloud: #f5f5f5;
 
-  /* Signal (warm, action only) */
-  --color-amber: #ecab37;
-  --color-nav-gold: #e48600;
-  --color-signal: #f68d1f;
-  --color-alert: #e60012;
+  /* Semantic accents (used sparingly, only where they carry meaning) */
+  --color-sale: #d30005;
+  --color-success: #007d48;
+  --color-info: #1151ff;
+  --color-accent-teal: #0a7281;
 
-  /* Subject status (meaningful, kept distinct) */
-  --color-st-done: #2f9e5b;
-  --color-st-progress: #206479;
-  --color-st-ready: #ecab37;
-  --color-st-locked: #e60012;
-
-  /* Radius scale: sharp by default, roundness rationed */
-  --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
+  /* Radius: containers are square, controls are pills.
+     rounded-xs = control (pill); rounded-sm/md/lg = container (square). */
+  --radius-xs: 9999px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
 }
 
-/* Theme-aware values. Light = periwinkle chrome, dark = carbon chrome. */
+/* Theme-aware values. Light = white catalog, dark = black catalog. */
 :root {
-  --page: #7a8aba;           /* canvas */
-  --plate: #dedede;          /* platinum panel */
-  --plate-raised: #ffffff;   /* card on a panel */
-  --plate-hi: #ffffff;       /* bevel highlight (top edge) */
-  --plate-lo: #3d4f97;       /* bevel shadow (bottom edge) */
-  --well: #ffffff;           /* inputs, inset rows */
-  --edge: #5a5f8c;           /* 1px borders */
-  --bar: #9fbee7;            /* section label bars */
-  --fg: #21242e;
-  --fg-soft: #3d4f97;
-  --fg-muted: #60619c;
+  --page: #ffffff;
+  --plate: #f5f5f5;          /* soft-cloud: columns, stat tiles */
+  --plate-raised: #ffffff;   /* cards, popovers, dialogs */
+  --well: #f5f5f5;           /* inputs, chips (pill) */
+  --edge: #cacacb;           /* 1px hairline */
+  --edge-soft: #e5e5e5;
+  --bar: #f5f5f5;            /* utility strip, hover rows */
+  --fg: #111111;
+  --fg-soft: #39393b;
+  --fg-muted: #707072;
+  --accent: #111111;         /* the one "color": black */
+  --accent-fg: #ffffff;
+
+  --st-done: #007d48;
+  --st-progress: #1151ff;
+  --st-ready: #0a7281;
+  --st-locked: #d30005;
 }
 
 .dark {
-  --page: #14161d;
-  --plate: #21242e;
-  --plate-raised: #2b2f3d;
-  --plate-hi: #60619c;
-  --plate-lo: #000000;
-  --well: #14161d;
-  --edge: #3d4f97;
-  --bar: #3d4f97;
-  --fg: #e8ebf5;
-  --fg-soft: #9fbee7;
-  --fg-muted: #8b90b8;
+  --page: #111111;
+  --plate: #1c1c1c;
+  --plate-raised: #232323;
+  --well: #2c2c2c;
+  --edge: #4b4b4d;
+  --edge-soft: #39393b;
+  --bar: #1c1c1c;
+  --fg: #ffffff;
+  --fg-soft: #cacacb;
+  --fg-muted: #9e9ea0;
+  --accent: #ffffff;
+  --accent-fg: #111111;
+
+  --st-done: #1eaa52;
+  --st-progress: #5b85ff;
+  --st-ready: #2bb3c4;
+  --st-locked: #ff4d52;
 }
 
 @theme inline {
   --color-page: var(--page);
   --color-plate: var(--plate);
   --color-plate-raised: var(--plate-raised);
-  --color-plate-hi: var(--plate-hi);
-  --color-plate-lo: var(--plate-lo);
   --color-well: var(--well);
   --color-edge: var(--edge);
+  --color-edge-soft: var(--edge-soft);
   --color-bar: var(--bar);
   --color-fg: var(--fg);
   --color-fg-soft: var(--fg-soft);
   --color-fg-muted: var(--fg-muted);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+
+  --color-st-done: var(--st-done);
+  --color-st-progress: var(--st-progress);
+  --color-st-ready: var(--st-ready);
+  --color-st-locked: var(--st-locked);
 }
 
 @layer base {
@@ -95,6 +107,7 @@
     background-color: var(--page);
     color: var(--fg);
     color-scheme: light;
+    -webkit-font-smoothing: antialiased;
   }
   html.dark {
     color-scheme: dark;
@@ -105,178 +118,156 @@
 }
 
 @layer components {
-  /* Raised metal plate: bright top edge, hard indigo line beneath. No blur. */
+  /* Flat surface. No shadow, no border: separation comes from the fill. */
   .plate {
     background-color: var(--plate);
-    border: 1px solid var(--edge);
-    box-shadow:
-      inset 0 1px 0 var(--plate-hi),
-      0 1px 0 var(--plate-lo);
   }
 
-  /* Card sitting on a plate: one step brighter. */
+  /* Card / floating panel: white with a single hairline. */
   .plate-raised {
     background-color: var(--plate-raised);
-    border: 1px solid var(--edge);
-    box-shadow:
-      inset 0 1px 0 var(--plate-hi),
-      0 1px 0 var(--plate-lo);
+    border: 1px solid var(--edge-soft);
   }
 
-  /* Recessed well for inputs and inset rows: reversed bevel. */
+  /* Pill input / chip on the soft-cloud fill. */
   .inset {
     background-color: var(--well);
-    border: 1px solid var(--edge);
-    box-shadow: inset 0 1px 0 var(--plate-lo);
+    border: 1px solid transparent;
+    border-radius: 9999px;
   }
   .inset:focus,
   .inset:focus-within {
-    outline: 2px solid var(--color-amber);
-    outline-offset: 1px;
+    background-color: var(--plate-raised);
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
   }
 
-  /* Carbon command slab with halftone "speaker grille" texture. */
+  /* Main navigation bar: page-colored with an inset hairline underneath. */
   .slab {
-    background-color: var(--color-carbon);
-    background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.2px);
-    background-size: 3px 3px;
-    color: #ffffff;
-  }
-
-  /* Uppercase silkscreen-legend label. */
-  .label-ui {
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 1.1;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-  }
-
-  /* Section header bar that caps a panel. */
-  .label-bar {
-    background-color: var(--bar);
+    background-color: var(--page);
     color: var(--fg);
-    border-bottom: 1px solid var(--edge);
-    padding: 6px 8px;
+    box-shadow: inset 0 -1px 0 var(--edge-soft);
   }
 
-  /* Outlined box-art display heading. */
+  /* Small UI label (sentence case, medium weight). */
+  .label-ui {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  /* Section heading row: no fill, hairline underneath. */
+  .label-bar {
+    color: var(--fg);
+    border-bottom: 1px solid var(--edge-soft);
+    padding: 10px 12px;
+  }
+
+  /* Campaign display type: tall condensed uppercase. */
   .display-outline {
-    font-family: "Arial Black", Arial, sans-serif;
-    font-weight: 900;
-    color: #ffffff;
-    -webkit-text-stroke: 1.5px var(--color-chrome-indigo);
-    paint-order: stroke fill;
-    text-shadow: 2px 2px 0 var(--color-carbon);
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    line-height: 0.9;
+    letter-spacing: 0;
   }
 
-  /* 45° cut corners for large panels. */
+  /* No cut corners in this design. */
   .chamfer {
-    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+    clip-path: none;
   }
 
   .dotted-rule {
-    border-top: 1px dotted var(--color-muted-indigo);
+    border-top: 1px solid var(--edge-soft);
   }
 
-  /* ---- Buttons: bevelled chips, pressed = highlight drops, fill darkens ---- */
+  /* ---- Buttons: pills only. Pressed = fades, never lifts. ---- */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    border-radius: var(--radius-xs);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    line-height: 1.1;
-    padding: 8px 12px;
-    border: 1px solid var(--color-carbon);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.45),
-      0 1px 0 var(--plate-lo);
-    transition: background-color 120ms, transform 60ms;
+    min-height: 40px;
+    padding: 8px 20px;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    transition: background-color 150ms, opacity 150ms, border-color 150ms;
     cursor: pointer;
   }
   .btn:active:not(:disabled) {
-    transform: translateY(1px);
-    box-shadow: inset 0 1px 0 rgb(0 0 0 / 0.25);
+    opacity: 0.6;
   }
   .btn:disabled {
-    opacity: 0.5;
+    opacity: 0.4;
     cursor: not-allowed;
   }
   .btn:focus-visible {
-    outline: 2px solid var(--color-amber);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 
-  /* Utility / tool action */
+  /* Secondary pill (soft-cloud): repeated tool actions like Add Subject */
   .btn-amber {
-    background-color: var(--color-amber);
-    color: var(--color-carbon);
+    background-color: var(--well);
+    color: var(--fg);
   }
   .btn-amber:hover:not(:disabled) {
-    background-color: var(--color-nav-gold);
+    background-color: var(--edge-soft);
   }
 
-  /* Forward / commit action */
+  /* Primary pill (black): the one main action on screen */
   .btn-signal {
-    background-color: var(--color-signal);
-    color: #ffffff;
+    background-color: var(--accent);
+    color: var(--accent-fg);
   }
   .btn-signal:hover:not(:disabled) {
-    background-color: var(--color-nav-gold);
+    opacity: 0.8;
   }
 
-  /* Secondary / neutral action */
+  /* Outline pill: neutral / cancel */
   .btn-carbon {
-    background-color: var(--color-carbon);
-    color: #ffffff;
-    border-color: var(--color-carbon-lo);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.15),
-      0 1px 0 var(--plate-lo);
+    background-color: var(--plate-raised);
+    color: var(--fg);
+    border-color: var(--edge);
   }
   .btn-carbon:hover:not(:disabled) {
-    background-color: var(--color-carbon-hi);
+    border-color: var(--fg);
   }
 
   /* Destructive */
   .btn-alert {
-    background-color: var(--color-alert);
+    background-color: var(--color-sale);
     color: #ffffff;
   }
   .btn-alert:hover:not(:disabled) {
-    background-color: #b8000e;
+    background-color: #780700;
   }
 
-  /* Square icon control on the carbon slab */
+  /* Circular icon button in the nav */
   .slab-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radius-xs);
-    color: var(--color-sky);
-    border: 1px solid transparent;
-    transition: background-color 120ms, color 120ms;
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    background-color: var(--well);
+    color: var(--fg);
+    transition: background-color 150ms, color 150ms;
   }
   .slab-icon:hover {
-    color: var(--color-amber);
-    background-color: var(--color-carbon-hi);
-    border-color: var(--color-muted-indigo);
+    background-color: var(--edge-soft);
   }
   .slab-icon[aria-pressed="true"] {
-    color: var(--color-carbon);
-    background-color: var(--color-amber);
-    border-color: var(--color-carbon-lo);
+    background-color: var(--accent);
+    color: var(--accent-fg);
   }
   .slab-icon:focus-visible {
-    outline: 2px solid var(--color-amber);
-    outline-offset: 1px;
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 }
 
