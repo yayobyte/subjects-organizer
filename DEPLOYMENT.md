@@ -1,199 +1,116 @@
-This guide walks you through deploying your Curriculum Tracker application to Vercel with Supabase as the identity and database provider. The application is a static site that communicates directly with Supabase.
+# Deployment Guide
+
+This guide deploys the Curriculum Tracker as a static site on Vercel, with Supabase for authentication and the database. The deployed app talks to Supabase directly. There are no serverless functions.
 
 ## Prerequisites
 
-- A Vercel account (sign up at https://vercel.com)
-- A Supabase account (sign up at https://supabase.com)
-- GitHub repository connected to Vercel
+- A Vercel account (https://vercel.com)
+- A Supabase account (https://supabase.com)
+- The repository on GitHub, connected to Vercel
 
 ## Step 1: Create a Supabase Project
 
-1. Go to https://supabase.com and sign in
-2. Click **New Project**
-3. Fill in the details:
-   - **Name**: `curriculum-tracker` (or your preferred name)
-   - **Database Password**: Choose a strong password (save it!)
-   - **Region**: Select closest to your users
-4. Click **Create new project**
-5. Wait for the project to be provisioned (~2 minutes)
+1. Sign in at https://supabase.com and click **New Project**.
+2. Fill in:
+   - **Name**: `curriculum-tracker` (or any name)
+   - **Database Password**: a strong password (save it)
+   - **Region**: the one closest to your users
+3. Click **Create new project** and wait about 2 minutes for it to provision.
 
-3. Copy and paste the contents of the following SQL script to create tables and set up Row Level Security:
+## Step 2: Create the Schema
 
-```sql
--- 1. Create subjects table
-CREATE TABLE IF NOT EXISTS subjects (
-    id TEXT PRIMARY KEY,
-    user_id UUID REFERENCES auth.users(id),
-    name TEXT NOT NULL,
-    credits INTEGER NOT NULL,
-    semester TEXT NOT NULL,
-    grade REAL,
-    status TEXT DEFAULT 'missing',
-    completed BOOLEAN DEFAULT FALSE,
-    order_index INTEGER DEFAULT 0,
-    prerequisites TEXT[] DEFAULT '{}'
-);
+1. In the project, open **SQL Editor** → **New query**.
+2. Paste the contents of [`supabase/schema.sql`](supabase/schema.sql) and click **Run**.
 
--- 2. Create config table
-CREATE TABLE IF NOT EXISTS config (
-    user_id UUID PRIMARY KEY REFERENCES auth.users(id),
-    dark_mode BOOLEAN DEFAULT FALSE,
-    student_name TEXT DEFAULT 'Cristian Gutierrez Gonzalez',
-    show_prerequisite_lines BOOLEAN DEFAULT FALSE
-);
+> **Existing project?** Don't re-run `schema.sql`. Apply any files in [`supabase/migrations/`](supabase/migrations/) that you haven't run yet, in order, **before** deploying the code that depends on them.
 
--- 3. Enable RLS
-ALTER TABLE subjects ENABLE ROW LEVEL SECURITY;
-ALTER TABLE config ENABLE ROW LEVEL SECURITY;
+This creates the `subjects` and `config` tables, enables RLS on both, and adds policies so each user can access only their own rows.
 
--- 4. Create Policies for 'subjects'
-CREATE POLICY "Users can manage their own subjects" ON subjects
-FOR ALL USING (auth.uid() = user_id);
+> **Upgrading an older single-user database?** If your tables were created from `api/init-db.sql` (where `config` has an `id = 1` row and `subjects` has no `user_id`), you need to migrate them. Add `user_id UUID REFERENCES auth.users(id)` to `subjects`, rebuild `config` with `user_id` as its primary key, assign existing rows to your user, and then run the RLS section of `supabase/schema.sql`.
 
--- 5. Create Policies for 'config'
-CREATE POLICY "Users can manage their own config" ON config
-FOR ALL USING (auth.uid() = user_id);
-```
+## Step 3: Configure Authentication
 
-4. Click **Run** to execute the SQL
+1. Go to **Authentication** → **Providers** and make sure **Email** is enabled.
+2. Optional: under **Authentication** → **Sign In / Providers**, turn off **Confirm email** if you want sign-up to log users in immediately (handy for testing).
+3. Under **Authentication** → **URL Configuration**, set **Site URL** to your production URL (e.g., `https://your-app.vercel.app`) so confirmation emails link to the right place. Add `http://localhost:5173` to **Redirect URLs** for local development.
 
-## Step 3: Get Supabase Credentials
+## Step 4: Get Supabase Credentials
 
-1. In your Supabase project, click on **Settings** (gear icon in sidebar)
-2. Click on **API** in the settings menu
-3. You'll see two important values:
-   - **Project URL** (looks like: `https://xxxxx.supabase.co`)
-   - **anon public** key (under "Project API keys")
-4. Keep this page open - you'll need these values next
+Open **Project Settings** → **API** and copy:
+- **Project URL** (`https://xxxxx.supabase.co`)
+- **anon public** key
 
-## Step 4: Configure Vercel Environment Variables
+The anon key is safe to ship to browsers because RLS protects the data. **Never** use the `service_role` key in this app.
 
-1. Go to your Vercel Dashboard (https://vercel.com/dashboard)
-2. Select your project
-3. Go to **Settings** → **Environment Variables**
-4. Add the following environment variables:
+## Step 5: Configure Vercel Environment Variables
 
-   | Name | Value |
-   |------|-------|
-   | `VITE_SUPABASE_URL` | Your Supabase Project URL |
-   | `VITE_SUPABASE_ANON_KEY` | Your Supabase anon public key |
-   | `NEXT_PUBLIC_SUPABASE_URL` | (Duplicate of URL for compatibility) |
-   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | (Duplicate of Anon Key for compatibility) |
+In the Vercel Dashboard → your project → **Settings** → **Environment Variables**, add:
 
-5. Make sure to add them for all environments: **Production**, **Preview**, and **Development**
-6. Click **Save**
+| Name | Value |
+|------|-------|
+| `VITE_SUPABASE_URL` | Your Supabase Project URL |
+| `VITE_SUPABASE_ANON_KEY` | Your Supabase anon public key |
 
-## Step 5: Deploy to Vercel
+Enable them for **Production**, **Preview** and **Development**.
 
-### Automatic Deployment (Recommended)
+> The client also accepts `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` (see `vite.config.ts` `envPrefix`), which is useful if you created the project through Vercel's Supabase integration. You only need one pair.
 
-Simply push to your `master` branch:
+Vite builds these values into the bundle, so **redeploy after changing them**.
 
+## Step 6: Deploy
+
+### Automatic (recommended)
+Push to `master` and Vercel builds and deploys:
 ```bash
-git add .
-git commit -m "feat: migrate to Supabase for database storage"
 git push origin master
 ```
 
-Vercel will automatically detect the push and deploy your application.
-
-### Manual Deployment
-
+### Manual
 ```bash
-# Install Vercel CLI if you haven't
 npm i -g vercel
-
-# Deploy
 vercel --prod
 ```
 
-## Step 6: Verify Deployment
+`vercel.json` sets the framework to Vite, the build command to `npm run build` and the output directory to `dist`.
 
-1. Visit your deployed URL (e.g., `https://your-app.vercel.app`)
-2. Check that the app loads correctly
-3. Test the dark mode toggle (saves to database)
-4. Test editing student name (saves to database)
-5. Test adding/editing subjects (saves to database)
+## Step 7: Verify
 
-## Local Development with Supabase
-
-To develop locally:
-
-1. Create a `.env.local` file in the project root:
-
-```bash
-VITE_SUPABASE_URL=your-supabase-project-url
-VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
-```
-
-2. Start the development server:
-
-```bash
-npm run dev
-```
-
-The frontend will run on port 5173 (Vite) and connect directly to your Supabase cloud instance.
-...
-1. Go to **Authentication** → **Providers** in Supabase and ensure "Email" is enabled.
-2. (Optional) Disable "Confirm Email" if you want instant registration during testing.
-
-Run this in the Supabase SQL Editor.
+1. Open the deployed URL. You should see the sign-in screen.
+2. Sign up (and confirm the email if that's enabled), then sign in.
+3. The default curriculum should load. Edit a grade, wait a second, and reload: the change should still be there.
+4. Toggle dark mode and change the student name, then reload to confirm they were saved.
+5. In Supabase → **Table Editor**, check that the new rows have your `user_id`.
 
 ## Troubleshooting
 
-### Database Connection Issues
+### Blank page or "Invalid URL" error
+The env vars are missing from the build. Add them in Vercel and redeploy.
 
-If you see database connection errors:
+### Signed in but no data, or saves fail
+- Check the browser console for Supabase errors.
+- `new row violates row-level security policy`: the database probably still has the old global key (see the next item), or the policies are missing.
+- Make sure the tables have a `user_id` column. Older single-user schemas don't.
+- **Do not disable RLS.** That would expose every user's data.
 
-1. Verify environment variables are set correctly in Vercel dashboard
-2. Check that your Supabase project is active
-3. Ensure RLS policies allow public access (see above)
-4. Check the Vercel logs: `vercel logs`
+### Second user's saves fail
+Your database still uses the old global key on `subjects.id`. Run [`supabase/migrations/002_subjects_composite_pk.sql`](supabase/migrations/002_subjects_composite_pk.sql).
 
-### Build Failures
+### Confirmation email links to localhost
+Set the **Site URL** in Supabase (Step 3).
 
-If the build fails:
+### Build failures
+Check the Vercel build logs, then run `npm run build` locally to reproduce. Run `npm run lint` too, since it can surface problems.
 
-1. Check the build logs in Vercel dashboard
-2. Ensure all dependencies are in `package.json`
-3. Verify TypeScript compiles locally: `npm run build`
+## Cost
 
-### API Route Issues
-
-If API routes return 404:
-
-1. Verify `vercel.json` is in the repository root
-2. Check that files are in the `/api` directory
-3. Ensure files have `.ts` or `.js` extension
-
-### CORS Errors
-
-If you see CORS errors in the browser console:
-
-1. Check that the API routes include CORS headers (they should already)
-2. Verify the frontend is making requests to the correct domain
-
-## Cost Considerations
-
-- **Vercel Hobby Plan**: Free tier includes:
-  - 100 GB bandwidth/month
-  - Serverless function executions
-
-- **Supabase Free Tier**: Includes:
-  - 500 MB database storage
-  - 5 GB bandwidth/month
-  - 2 GB file storage
-  - More than sufficient for personal projects
-
-Both services are completely free for personal projects within these limits.
+- **Vercel Hobby**: free for personal static sites.
+- **Supabase Free**: 500 MB database, plenty for this app. Free projects pause after a week without activity. Restore yours from the dashboard if it pauses.
 
 ## Next Steps
 
-- Set up a custom domain (optional)
-- Enable Vercel Analytics
-- Set up monitoring and alerts
-- Configure automatic database backups in Supabase
-- Add authentication if needed (Supabase has built-in auth)
+- Custom domain
+- Vercel Analytics
+- Supabase backups (on paid plans) or periodic exports of your data
 
 ---
 [ **Back to README** ](README.md) | [ **Quick Reference** ](QUICK_REFERENCE.md) | [ **Project Setup** ](PROJECT_SETUP.md) | [ **Architecture** ](ARCHITECTURE.md)

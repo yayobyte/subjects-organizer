@@ -53,7 +53,7 @@ SemesterListView (relative container)
 3. `src/components/SubjectCard.tsx` - Added `data-subject-id` attribute for position lookup
 4. `src/contexts/ConfigContext.tsx` - Added `showPrerequisiteLines` state
 5. `src/lib/configStorage.ts` - Added `showPrerequisiteLines` to Config interface
-6. `api/config.ts` - Added database field support
+6. `config.show_prerequisite_lines` column - stores the toggle per user (originally served by `api/config.ts`, now read directly by `configStorage.ts`)
 
 #### Position Calculation
 
@@ -155,7 +155,7 @@ The application uses the Supabase `maybeSingle()` method to fetch the user's pri
 ### New Files
 - `src/components/ConnectionLinesToggle.tsx`
 - `src/components/PrerequisiteLines.tsx`
-- `api/migration-add-prerequisite-lines.sql`
+- `api/migration-add-prerequisite-lines.sql` (legacy; the column is now part of `supabase/schema.sql`)
 - `PREREQUISITE_LINES.md` (this file)
 
 ### Modified Files

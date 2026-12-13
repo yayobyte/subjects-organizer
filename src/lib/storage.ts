@@ -38,7 +38,8 @@ export class SupabaseStorageAdapter implements IDataStorage {
                 semester: subject.semester,
                 grade: subject.grade,
                 status: subject.status,
-                prerequisites: subject.prerequisites || []
+                prerequisites: subject.prerequisites || [],
+                orderIndex: subject.order_index ?? undefined
             }));
 
             // If the user is brand new and has no subjects, fall back to the default curriculum.
@@ -82,12 +83,13 @@ export class SupabaseStorageAdapter implements IDataStorage {
                 prerequisites: subject.prerequisites || []
             }));
 
-            // Delete subjects not in the current list
+            // Delete this user's subjects that are no longer in the list
             const currentIds = subjectsToSync.map(s => s.id);
             if (currentIds.length > 0) {
                 const { error: deleteError } = await supabase
                     .from('subjects')
                     .delete()
+                    .eq('user_id', userId)
                     .not('id', 'in', `(${currentIds.join(',')})`);
 
                 if (deleteError) throw deleteError;
@@ -104,7 +106,7 @@ export class SupabaseStorageAdapter implements IDataStorage {
             if (subjectsToSync.length > 0) {
                 const { error: upsertError } = await supabase
                     .from('subjects')
-                    .upsert(subjectsToSync, { onConflict: 'id' });
+                    .upsert(subjectsToSync, { onConflict: 'user_id,id' });
 
                 if (upsertError) throw upsertError;
             }
@@ -118,10 +120,15 @@ export class SupabaseStorageAdapter implements IDataStorage {
 
     async reset(): Promise<void> {
         try {
+            const { data: userData, error: userError } = await supabase.auth.getUser();
+            if (userError || !userData.user) {
+                throw new Error('User not authenticated');
+            }
+
             const { error } = await supabase
                 .from('subjects')
                 .delete()
-                .neq('id', ''); // Delete all subjects for this user (RLS will scope it)
+                .eq('user_id', userData.user.id);
 
             if (error) throw error;
             console.info('✅ Data reset to initial state');

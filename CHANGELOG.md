@@ -4,6 +4,29 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **Account menu** (`UserMenu.tsx`) in the navbar: shows the signed-in email, with Export data, Import data, Reset to default curriculum (behind `ConfirmDialog`) and Sign out.
+
+### Removed
+- Legacy `scripts/check-supabase-data.js` and `scripts/remigrate-with-prerequisites.js`. RLS blocked them, and the account menu's reset now covers re-seeding.
+- `api/tsconfig.json`, left over from the deleted serverless functions.
+
+### Changed
+- `SubjectContext.resetData` no longer calls `window.confirm` and returns a promise. Callers confirm first.
+
+### Fixed
+- **Multi-user saves**: `subjects` is now keyed on `(user_id, id)`, and saves upsert with `onConflict: 'user_id,id'`. Before, a second user couldn't save any course code another user already had, which meant the whole default curriculum. Existing databases need `supabase/migrations/002_subjects_composite_pk.sql`.
+- Deletes in `save()` and `reset()` are filtered by `user_id` instead of relying on RLS alone.
+- The saved order within each semester (`order_index`) is now loaded back into `orderIndex`.
+
+### Added
+- `supabase/schema.sql`: one setup script for the auth-era schema (tables, `user_id` defaults, RLS policies with `WITH CHECK`).
+
+### Documentation
+- Rewrote README, ARCHITECTURE, DEPLOYMENT, LOCAL_DEV, PROJECT_SETUP and QUICK_REFERENCE to match the frontend-only Supabase architecture.
+- Removed stale references to Vercel functions, `npm run dev:vercel` and advice to disable RLS.
+- Documented known limitations: global `subjects.id` primary key, no sign-out/export/import/reset UI, legacy scripts blocked by RLS.
+
 ## [1.3.0] - 2026-02-25
 
 ### Added - Supabase Authentication & RLS
