@@ -14,8 +14,9 @@
 ### Database Tables (see `supabase/schema.sql`)
 
 **`subjects`**
-- `id` (TEXT, PK): course code
+- `id` (TEXT): course code
 - `user_id` (UUID): → `auth.users`
+- primary key `(user_id, id)`
 - `name`, `credits`, `semester`, `grade` (REAL, nullable)
 - `status` (TEXT): `completed` | `in-progress` | `missing` | `current`
 - `completed` (BOOLEAN), `order_index` (INTEGER)
@@ -30,7 +31,7 @@ RLS on both tables: `auth.uid() = user_id`.
 ### Supabase Calls in the Code
 - `supabase.auth.signInWithPassword` / `signUp` (`components/Auth.tsx`)
 - `supabase.auth.getSession` / `onAuthStateChange` / `signOut` (`contexts/AuthContext.tsx`)
-- `from('subjects').select('*').order('order_index')`, plus delete-missing and `upsert(..., { onConflict: 'id' })` (`lib/storage.ts`)
+- `from('subjects').select('*').order('order_index')`, plus delete-missing (filtered by `user_id`) and `upsert(..., { onConflict: 'user_id,id' })` (`lib/storage.ts`)
 - `from('config').select(...).eq('user_id', ...).maybeSingle()` and `upsert(..., { onConflict: 'user_id' })` (`lib/configStorage.ts`)
 
 ### Environment Variables
@@ -52,7 +53,8 @@ npm run lint      # ESLint
 
 ### File Structure
 ```
-/supabase/schema.sql      # Current schema + RLS (run this)
+/supabase/schema.sql      # Current schema + RLS (new projects)
+/supabase/migrations/     # Upgrades for existing projects
 /api/*.sql                # Legacy single-user migrations only
 /server/data/curriculum.json  # Default curriculum for new accounts
 /scripts/*.js             # Legacy scripts (blocked by RLS)
@@ -73,13 +75,12 @@ npm run lint      # ESLint
 5. **Config**: optimistic updates with rollback on failure. Defaults are used until the first change creates the row.
 
 ### Known Gaps (see ARCHITECTURE.md → Known Limitations)
-- `subjects.id` is a global PK, so two users can't share a course code.
 - There's no sign-out, export, import or reset button in the UI, even though the functions exist.
 - No realtime sync. Other devices see changes on reload.
 
 ### Troubleshooting
 - **No data**: make sure you're signed in, the env vars are correct and `supabase/schema.sql` has been applied.
-- **RLS violation on save**: another user already owns that course code (see Known Gaps).
+- **RLS violation on save**: the DB still has the old global key. Run `supabase/migrations/002_subjects_composite_pk.sql`.
 - **Blank page in production**: env vars weren't set at build time. Set them and redeploy.
 
 ### ⚠️ Don'ts

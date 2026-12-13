@@ -27,7 +27,8 @@ Visual Curriculum & Prerequisite Tracker: a React app for tracking academic prog
 
 ```
 ├── supabase/
-│   └── schema.sql               # ⭐ Current schema: tables + RLS policies
+│   ├── schema.sql               # ⭐ Current schema for new projects
+│   └── migrations/              # Upgrades for existing projects, run in order
 │
 ├── api/                         # Legacy SQL only (no serverless functions)
 │   ├── init-db.sql              # Original single-user schema
@@ -85,8 +86,8 @@ The full script is [`supabase/schema.sql`](supabase/schema.sql). Summary:
 ### `subjects`
 | Column | Type | Notes |
 |---|---|---|
-| `id` | TEXT, PK | Course code, e.g. `IS304` |
-| `user_id` | UUID | → `auth.users.id`, defaults to `auth.uid()` |
+| `id` | TEXT, PK part | Course code, e.g. `IS304` |
+| `user_id` | UUID, PK part | → `auth.users.id`, defaults to `auth.uid()` |
 | `name` | TEXT | |
 | `credits` | INTEGER | |
 | `semester` | TEXT | `Semestre 1` … `Semestre 10` |
@@ -104,7 +105,7 @@ The full script is [`supabase/schema.sql`](supabase/schema.sql). Summary:
 | `student_name` | TEXT | |
 | `show_prerequisite_lines` | BOOLEAN | |
 
-Both tables have RLS enabled with `auth.uid() = user_id` policies.
+The `subjects` primary key is `(user_id, id)`. Both tables have RLS enabled with `auth.uid() = user_id` policies.
 
 ## Setup Instructions
 
@@ -169,7 +170,7 @@ npm run lint      # ESLint
 3. Confirm that the env vars point at the right project.
 
 ### `new row violates row-level security policy`
-Usually another user already owns a subject with the same `id`. See *Known Limitations* in [ARCHITECTURE.md](ARCHITECTURE.md#known-limitations).
+The database probably still has the old global key on `subjects.id`. Run `supabase/migrations/002_subjects_composite_pk.sql`.
 
 ### Missing column errors (`prerequisites`, `status`, `show_prerequisite_lines`)
 The database was built from the legacy `api/*.sql` files. Compare it with `supabase/schema.sql` and add the missing columns.

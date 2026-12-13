@@ -22,6 +22,8 @@ This guide deploys the Curriculum Tracker as a static site on Vercel, with Supab
 1. In the project, open **SQL Editor** → **New query**.
 2. Paste the contents of [`supabase/schema.sql`](supabase/schema.sql) and click **Run**.
 
+> **Existing project?** Don't re-run `schema.sql`. Apply any files in [`supabase/migrations/`](supabase/migrations/) that you haven't run yet, in order, **before** deploying the code that depends on them.
+
 This creates the `subjects` and `config` tables, enables RLS on both, and adds policies so each user can access only their own rows.
 
 > **Upgrading an older single-user database?** If your tables were created from `api/init-db.sql` (where `config` has an `id = 1` row and `subjects` has no `user_id`), you need to migrate them. Add `user_id UUID REFERENCES auth.users(id)` to `subjects`, rebuild `config` with `user_id` as its primary key, assign existing rows to your user, and then run the RLS section of `supabase/schema.sql`.
@@ -86,12 +88,12 @@ The env vars are missing from the build. Add them in Vercel and redeploy.
 
 ### Signed in but no data, or saves fail
 - Check the browser console for Supabase errors.
-- `new row violates row-level security policy`: a row was written with a different `user_id` (see the next item) or the policies are missing. Re-run `supabase/schema.sql`.
+- `new row violates row-level security policy`: the database probably still has the old global key (see the next item), or the policies are missing.
 - Make sure the tables have a `user_id` column. Older single-user schemas don't.
 - **Do not disable RLS.** That would expose every user's data.
 
 ### Second user's saves fail
-`subjects.id` (the course code) is a global primary key, so two users can't both own `IS304`. See *Known Limitations* in [ARCHITECTURE.md](ARCHITECTURE.md#known-limitations).
+Your database still uses the old global key on `subjects.id`. Run [`supabase/migrations/002_subjects_composite_pk.sql`](supabase/migrations/002_subjects_composite_pk.sql).
 
 ### Confirmation email links to localhost
 Set the **Site URL** in Supabase (Step 3).

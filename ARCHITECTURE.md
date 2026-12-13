@@ -22,7 +22,7 @@ This is a **frontend-only React application** backed directly by **Supabase**. S
 │                         SUPABASE                             │
 │  - Auth: email/password users (auth.users)                   │
 │  - PostgreSQL with RLS:                                      │
-│      subjects (id PK, user_id, name, credits, semester, ...) │
+│      subjects (PK user_id+id, name, credits, semester, ...)  │
 │      config   (user_id PK, dark_mode, student_name, ...)     │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -84,8 +84,8 @@ App.tsx
 | `configStorage.ts` | `SupabaseConfigStorageAdapter`: `load()`, `save()`, `update()` for `config`. |
 
 **How `save()` syncs the full list:**
-1. Delete the user's rows whose `id` is not in the current list (RLS limits this to the user's own rows).
-2. Upsert every current subject with `user_id`, `order_index` and a `completed` flag derived from `status`.
+1. Delete the user's rows (`user_id = me`) whose `id` is not in the current list.
+2. Upsert every current subject with `onConflict: 'user_id,id'`, including `order_index` and a `completed` flag derived from `status`.
 
 ## Data Flow
 
@@ -112,7 +112,8 @@ App.tsx
 
 - The anon key is public by design. Security comes from RLS, not from hiding the key.
 - Both tables have RLS enabled with a `FOR ALL` policy: `USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id)`.
-- `user_id` defaults to `auth.uid()`, and the app also sets it explicitly on every upsert.
+- `subjects` is keyed on `(user_id, id)`, so every user can own the same course codes.
+- `user_id` defaults to `auth.uid()`. The app also sets it on every upsert and filters every delete by it, so it doesn't rely on RLS alone.
 - Never turn RLS off to "fix" a missing-data problem. With RLS off, every user can read and overwrite everyone else's rows.
 
 ## Prerequisites: Two Sources
@@ -146,12 +147,10 @@ See [PREREQUISITE_LINES.md](PREREQUISITE_LINES.md) for the full feature doc. In 
 
 ## Known Limitations
 
-1. **Course codes must be unique across all users.** `subjects.id` (the course code) is the only primary key, and `save()` upserts with `onConflict: 'id'`. If two users both have `IS304`, the second user's upsert matches the first user's row, RLS rejects it, and the second user's save fails. That includes the default curriculum, which every new account starts from. Fixing this needs a composite key `(user_id, id)` and `onConflict: 'user_id,id'` in `storage.ts`.
-2. **No sign-out button.** `AuthContext.signOut()` exists, but no UI calls it.
-3. **No export/import/reset buttons.** `exportData`, `importData` and `resetData` are implemented in `SubjectContext`, but no UI uses them.
-4. **Unscoped delete in `save()` and `reset()`.** These queries have no `user_id` filter and depend on RLS alone. They are safe only while RLS is enabled.
-5. **No live sync.** See the Cross-device sync step under Data Flow.
-6. **Legacy scripts.** `scripts/*.js` use the anon key without signing in and don't set `user_id`, so RLS blocks them. They predate the auth migration.
+1. **No sign-out button.** `AuthContext.signOut()` exists, but no UI calls it.
+2. **No export/import/reset buttons.** `exportData`, `importData` and `resetData` are implemented in `SubjectContext`, but no UI uses them.
+3. **No live sync.** See the Cross-device sync step under Data Flow.
+4. **Legacy scripts.** `scripts/*.js` use the anon key without signing in and don't set `user_id`, so RLS blocks them. They predate the auth migration.
 
 ## Technology Choices
 
