@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Design experiment: Nike (branch `design/nike`)
+- Re-skinned the chrome design with the `nike` getdesign template, for comparison: flat black, white and soft gray, no shadows, square containers with pill controls, Inter UI text, and Anton for the campaign headline on the welcome and sign-in screens.
+- Status colors use the template's semantic accents (success green, info blue, teal, red). Dark mode inverts to black.
+- Same component markup and class names as `feat/chrome-restyle`. Only `src/index.css` and a few color references differ.
+
 ### Changed - Bevelled chrome restyle
 - Restyled the whole app to follow `DESIGN.md`: periwinkle and carbon chrome panels with hard bevels, a two-layer navbar (textured carbon bar plus a pale strip), uppercase silkscreen labels, Arial type, and warm colors kept for actions.
 - Dark mode is a carbon version of the same chrome.
