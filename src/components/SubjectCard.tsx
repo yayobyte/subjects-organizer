@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Check, Circle, BookOpen, Star, AlertCircle, GripVertical, Edit2, Trash2 } from 'lucide-react';
+import { Check, Circle, BookOpen, Star, Lock, GripVertical, Edit2, Trash2 } from 'lucide-react';
 import type { Subject } from '../types';
 import { useSubjects } from '../contexts/SubjectContext';
 import { useConfig } from '../contexts/ConfigContext';
@@ -136,6 +136,12 @@ export const SubjectCard = ({ subject }: SubjectCardProps) => {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [isEditingCredits]);
 
+    const status = isCompleted ? STATUS.done
+        : isInProgress ? STATUS.progress
+            : isReady ? STATUS.ready
+                : isLockedMissing ? STATUS.locked
+                    : STATUS.other;
+
     return (
         <>
             <ConfirmDialog
@@ -159,41 +165,30 @@ export const SubjectCard = ({ subject }: SubjectCardProps) => {
                     zIndex: isDragging ? 50 : 'auto',
                 }}
                 className={cn(
-                    "group px-4 py-3 rounded-xl border backdrop-blur-sm transition-all duration-300 w-full flex flex-col",
-                    isCompact ? "h-20 justify-center mb-4" : "min-h-32 mb-0",
-                    isDragging ? "shadow-2xl ring-2 ring-crimson-violet-500/50 border-crimson-violet-500/50 scale-[1.02] bg-white" : "hover:shadow-lg",
-                    // Color-coded status backgrounds
-                    isCompleted
-                        ? "bg-emerald-50/90 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800/50 hover:shadow-emerald-500/20"
-                        : isInProgress
-                            ? "bg-dark-teal-50/90 dark:bg-dark-teal-950/40 border-dark-teal-300 dark:border-dark-teal-800/50 hover:shadow-dark-teal-500/20"
-                            : isReady
-                                ? "bg-princeton-orange-50/90 dark:bg-princeton-orange-950/40 border-princeton-orange-300 dark:border-princeton-orange-800/50 hover:shadow-princeton-orange-500/20"
-                                : isLockedMissing
-                                    ? "bg-deep-crimson-50/90 dark:bg-deep-crimson-950/40 border-deep-crimson-300 dark:border-deep-crimson-800/50 hover:shadow-deep-crimson-500/20"
-                                    : "bg-slate-50/90 dark:bg-slate-900/40 border-slate-300 dark:border-slate-700/50"
+                    "plate-raised group rounded-sm border-l-4 px-3 py-2 w-full flex flex-col transition-[transform,box-shadow] duration-150",
+                    status.edge,
+                    isCompact ? "h-20 justify-center" : "min-h-32",
+                    isDragging
+                        ? "-translate-y-0.5 shadow-[inset_0_1px_0_var(--plate-hi),3px_3px_0_var(--plate-lo)] outline-2 outline-amber"
+                        : "hover:shadow-[inset_0_2px_0_var(--plate-hi),0_2px_0_var(--plate-lo)]"
                 )}
             >
-                <div className="flex items-center gap-4 h-full">
-                    {/* Status Toggle */}
+                <div className="flex items-center gap-3 h-full">
+                    {/* Status toggle: round control, 22px disc inside a 32px hit area */}
                     <button
                         type="button"
                         onClick={handleCheckboxClick}
                         disabled={isLocked && !isCompleted}
-                        className={cn(
-                            "flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center transition-all duration-200",
-                            isCompleted
-                                ? "bg-emerald-500 text-white cursor-pointer hover:bg-emerald-600"
-                                : isInProgress
-                                    ? "bg-dark-teal-500 text-white cursor-pointer hover:bg-dark-teal-600"
-                                    : isLockedMissing
-                                        ? "bg-deep-crimson-200 dark:bg-deep-crimson-900 text-deep-crimson-600 dark:text-deep-crimson-300 cursor-not-allowed"
-                                        : isReady
-                                            ? "bg-princeton-orange-100 dark:bg-princeton-orange-900 text-princeton-orange-600 dark:text-princeton-orange-300 cursor-pointer hover:bg-princeton-orange-200 dark:hover:bg-princeton-orange-800"
-                                            : "bg-slate-100 dark:bg-slate-700 text-slate-300 cursor-pointer hover:bg-slate-200"
-                        )}
+                        aria-label={`Status: ${status.label}. ${isLocked && !isCompleted ? 'Locked until prerequisites are completed' : 'Click to change'}`}
+                        title={isLocked && !isCompleted ? 'Locked: complete the prerequisites first' : 'Change status'}
+                        className="flex-shrink-0 w-8 h-8 -m-1 flex items-center justify-center rounded-full disabled:cursor-not-allowed cursor-pointer focus-visible:outline-2 focus-visible:outline-amber"
                     >
-                        {isCompleted ? <Check size={14} strokeWidth={3} /> : <Circle size={14} />}
+                        <span className={cn(
+                            "w-[22px] h-[22px] rounded-full flex items-center justify-center border border-carbon/60 shadow-[inset_0_1px_0_rgb(255_255_255/0.45)]",
+                            status.disc
+                        )}>
+                            {isCompleted ? <Check size={13} strokeWidth={3} /> : isLockedMissing ? <Lock size={11} strokeWidth={2.5} /> : <Circle size={11} strokeWidth={2.5} />}
+                        </span>
                     </button>
 
                     <div className="flex-1 min-w-0">
@@ -206,12 +201,7 @@ export const SubjectCard = ({ subject }: SubjectCardProps) => {
                                     onBlur={handleNameSubmit}
                                     onKeyDown={handleNameKeyDown}
                                     autoFocus
-                                    className={cn(
-                                        "font-medium text-sm transition-colors flex-1",
-                                        "bg-white dark:bg-slate-800 border border-crimson-violet-400 dark:border-crimson-violet-500 rounded px-1",
-                                        "focus:outline-none focus:ring-1 focus:ring-crimson-violet-400",
-                                        isCompleted ? "text-slate-700 dark:text-slate-200" : "text-slate-900 dark:text-white"
-                                    )}
+                                    className="inset rounded-xs px-1 py-0.5 text-[13px] font-bold text-fg flex-1 min-w-0"
                                 />
                             ) : (
                                 <h4
@@ -220,9 +210,8 @@ export const SubjectCard = ({ subject }: SubjectCardProps) => {
                                         if (!isCompact) setIsEditingName(true);
                                     }}
                                     className={cn(
-                                        "font-medium text-sm transition-colors flex-1 truncate group",
-                                        !isCompact && "cursor-pointer hover:text-crimson-violet-600 dark:hover:text-crimson-violet-400",
-                                        isCompleted ? "text-slate-700 dark:text-slate-200" : "text-slate-900 dark:text-white"
+                                        "text-[13px] font-bold leading-tight flex-1 truncate text-fg",
+                                        !isCompact && "cursor-pointer hover:text-fg-soft"
                                     )}
                                     title={subject.name}
                                 >
@@ -232,100 +221,101 @@ export const SubjectCard = ({ subject }: SubjectCardProps) => {
                             )}
 
                             {!isCompact && (
-                                <span className="text-xs font-mono text-slate-400 dark:text-slate-500 flex-shrink-0">
+                                <span className="text-[11px] font-mono text-fg-muted flex-shrink-0">
                                     {subject.id}
                                 </span>
                             )}
                         </div>
 
+                        <p className={cn("label-ui mt-1 text-[10px]", status.text)}>
+                            {status.label}
+                            {isLockedMissing && !isCompact && (
+                                <span
+                                    className="normal-case tracking-normal font-normal text-fg-muted ml-1"
+                                    title={`Missing: ${missingPrereqs.map(p => p?.name).join(', ')}`}
+                                >
+                                    · needs {missingPrereqs.length}
+                                </span>
+                            )}
+                        </p>
+
                         {!isCompact && (
                             <>
-                                {/* Row 2: Credits, Locked Badge and Grade badges */}
+                                {/* Credits and grade */}
                                 <div className="flex items-center gap-2 mt-2 relative">
-                                    {/* Credits Badge */}
                                     <button
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             setIsEditingCredits(!isEditingCredits);
                                             setShowCustomCredits(false);
                                         }}
-                                        className="text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-700 flex items-center gap-1 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer group"
+                                        className="inset rounded-xs text-[11px] font-bold text-fg-soft px-1.5 py-0.5 flex items-center gap-1 hover:text-fg cursor-pointer group/cr"
+                                        title="Edit credits"
                                     >
                                         <BookOpen size={10} />
                                         {subject.credits} Cr
-                                        <Edit2 size={8} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                                        <Edit2 size={8} className="opacity-0 group-hover/cr:opacity-100 transition-opacity" />
                                     </button>
 
-                                    {/* Locked Badge */}
-                                    {isLockedMissing && (
-                                        <span className="text-xs text-deep-crimson-600 dark:text-deep-crimson-400 flex items-center gap-1" title={`Missing: ${missingPrereqs.map(p => p?.name).join(', ')}`}>
-                                            <AlertCircle size={12} />
-                                            Locked
-                                        </span>
-                                    )}
-
-                                    {/* Credits Popover */}
                                     {isEditingCredits && (
                                         <div
                                             ref={creditsPopoverRef}
                                             className="absolute bottom-full left-0 mb-1 z-50"
                                             onClick={(e) => e.stopPropagation()}
                                         >
-                                            <div className="bg-white dark:bg-slate-800 rounded-lg shadow-lg border border-slate-200 dark:border-slate-700 p-2">
-                                                {!showCustomCredits ? (
-                                                    <div className="flex flex-col gap-1">
-                                                        <div className="flex gap-1">
-                                                            {/* Quick select buttons 0-6 */}
-                                                            {[0, 1, 2, 3, 4, 5, 6].map(num => (
-                                                                <button
-                                                                    key={num}
-                                                                    onClick={() => handleQuickCreditsSelect(num)}
-                                                                    className={cn(
-                                                                        "text-xs font-medium px-2.5 py-1.5 rounded border transition-all min-w-[32px]",
-                                                                        subject.credits === num
-                                                                            ? "bg-crimson-violet-500 text-white border-crimson-violet-600 shadow-sm"
-                                                                            : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 hover:border-crimson-violet-400"
-                                                                    )}
-                                                                >
-                                                                    {num}
-                                                                </button>
-                                                            ))}
+                                            <div className="plate rounded-sm overflow-hidden">
+                                                <div className="label-bar label-ui">Credits</div>
+                                                <div className="p-2">
+                                                    {!showCustomCredits ? (
+                                                        <div className="flex flex-col gap-1">
+                                                            <div className="flex gap-1">
+                                                                {[0, 1, 2, 3, 4, 5, 6].map(num => (
+                                                                    <button
+                                                                        key={num}
+                                                                        onClick={() => handleQuickCreditsSelect(num)}
+                                                                        className={cn(
+                                                                            "btn min-w-[32px] px-2 py-1.5",
+                                                                            subject.credits === num ? "btn-amber" : "bg-well text-fg border-edge"
+                                                                        )}
+                                                                    >
+                                                                        {num}
+                                                                    </button>
+                                                                ))}
+                                                            </div>
+                                                            <button
+                                                                onClick={() => {
+                                                                    setShowCustomCredits(true);
+                                                                    setCreditsValue(subject.credits > 6 ? subject.credits.toString() : '7');
+                                                                }}
+                                                                className="btn bg-well text-fg border-edge py-1"
+                                                                title="Enter custom value (7-12)"
+                                                            >
+                                                                More (7-12)
+                                                            </button>
                                                         </div>
-                                                        {/* More button for 7-12 */}
-                                                        <button
-                                                            onClick={() => {
-                                                                setShowCustomCredits(true);
-                                                                setCreditsValue(subject.credits > 6 ? subject.credits.toString() : '7');
-                                                            }}
-                                                            className="text-xs font-medium px-2 py-1 rounded border bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 hover:border-crimson-violet-400 transition-all"
-                                                            title="Enter custom value (7-12)"
-                                                        >
-                                                            More (7-12) •••
-                                                        </button>
-                                                    </div>
-                                                ) : (
-                                                    <div className="flex flex-col gap-1">
-                                                        {/* Custom input for 7-12 */}
-                                                        <input
-                                                            type="number"
-                                                            min="7"
-                                                            max="12"
-                                                            value={creditsValue}
-                                                            onChange={(e) => setCreditsValue(e.target.value)}
-                                                            onBlur={handleCreditsSubmit}
-                                                            onKeyDown={handleCreditsKeyDown}
-                                                            autoFocus
-                                                            placeholder="7-12"
-                                                            className="text-xs bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-2 py-1.5 rounded border border-crimson-violet-400 dark:border-crimson-violet-500 w-full focus:outline-none focus:ring-1 focus:ring-crimson-violet-400"
-                                                        />
-                                                        <button
-                                                            onClick={() => setShowCustomCredits(false)}
-                                                            className="text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 py-1"
-                                                        >
-                                                            ← Back
-                                                        </button>
-                                                    </div>
-                                                )}
+                                                    ) : (
+                                                        <div className="flex flex-col gap-1">
+                                                            <input
+                                                                type="number"
+                                                                min="7"
+                                                                max="12"
+                                                                value={creditsValue}
+                                                                onChange={(e) => setCreditsValue(e.target.value)}
+                                                                onBlur={handleCreditsSubmit}
+                                                                onKeyDown={handleCreditsKeyDown}
+                                                                autoFocus
+                                                                placeholder="7-12"
+                                                                className="inset rounded-xs text-xs text-fg px-2 py-1.5 w-full"
+                                                            />
+                                                            <button
+                                                                onClick={() => setShowCustomCredits(false)}
+                                                                className="label-ui text-fg-soft hover:text-fg py-1"
+                                                            >
+                                                                ← Back
+                                                            </button>
+                                                        </div>
+                                                    )}
+                                                </div>
                                             </div>
                                         </div>
                                     )}
@@ -340,7 +330,7 @@ export const SubjectCard = ({ subject }: SubjectCardProps) => {
                                                 onKeyDown={handleGradeKeyDown}
                                                 placeholder="Grade"
                                                 autoFocus
-                                                className="text-xs px-2 py-0.5 rounded-full border w-16 focus:outline-none focus:ring-1 bg-emerald-500 dark:bg-emerald-600 text-white placeholder:text-emerald-100 border-emerald-600 dark:border-emerald-500 focus:ring-emerald-300"
+                                                className="inset rounded-xs text-[11px] font-bold text-fg px-1.5 py-0.5 w-16"
                                             />
                                         ) : (
                                             <button
@@ -348,27 +338,27 @@ export const SubjectCard = ({ subject }: SubjectCardProps) => {
                                                     e.stopPropagation();
                                                     setIsEditingGrade(true);
                                                 }}
-                                                className="text-xs px-2 py-0.5 rounded-full border flex items-center gap-1 transition-colors cursor-pointer group bg-emerald-500 dark:bg-emerald-600 text-white border-emerald-600 dark:border-emerald-500 hover:bg-emerald-600 dark:hover:bg-emerald-500 shadow-sm"
+                                                className="rounded-xs text-[11px] font-bold px-1.5 py-0.5 flex items-center gap-1 cursor-pointer group/gr bg-st-done text-white border border-carbon/40 shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] hover:brightness-110"
+                                                title="Edit grade"
                                             >
                                                 <Star size={10} />
                                                 {subject.grade || 'Add grade'}
-                                                <Edit2 size={8} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                                                <Edit2 size={8} className="opacity-0 group-hover/gr:opacity-100 transition-opacity" />
                                             </button>
                                         )
                                     )}
-                                </div>
 
-                                {/* Row 3: Action Buttons */}
-                                <div className="flex items-center justify-end gap-2 mt-1">
-                                    <div className="flex items-center gap-1">
+                                    {/* Actions */}
+                                    <div className="ml-auto flex items-center gap-0.5">
                                         <button
                                             type="button"
                                             onClick={(e) => {
                                                 e.stopPropagation();
                                                 setShowDeleteDialog(true);
                                             }}
-                                            className="opacity-0 group-hover:opacity-100 cursor-pointer text-slate-400 dark:text-slate-500 p-1.5 hover:text-red-500 dark:hover:text-red-400 transition-all hover:bg-red-50 dark:hover:bg-red-900/20 rounded"
+                                            className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 cursor-pointer text-fg-muted p-1.5 hover:text-alert rounded-xs transition-opacity"
                                             title="Delete subject"
+                                            aria-label={`Delete ${subject.name}`}
                                         >
                                             <Trash2 size={14} />
                                         </button>
@@ -376,7 +366,7 @@ export const SubjectCard = ({ subject }: SubjectCardProps) => {
                                             {...listeners}
                                             {...attributes}
                                             type="button"
-                                            className="opacity-50 group-hover:opacity-100 cursor-grab active:cursor-grabbing text-slate-400 dark:text-slate-500 p-1.5 hover:text-crimson-violet-500 dark:hover:text-crimson-violet-400 transition-all hover:bg-slate-100 dark:hover:bg-slate-800 rounded"
+                                            className="opacity-50 group-hover:opacity-100 cursor-grab active:cursor-grabbing text-fg-muted p-1.5 hover:text-fg rounded-xs transition-opacity"
                                             title="Drag to reorder"
                                         >
                                             <GripVertical size={16} />
@@ -384,18 +374,21 @@ export const SubjectCard = ({ subject }: SubjectCardProps) => {
                                     </div>
                                 </div>
 
-                                {/* Row 4: Prerequisites */}
+                                <div className="dotted-rule mt-2" />
                                 <PrerequisiteEditor subject={subject} />
                             </>
                         )}
                     </div>
                 </div>
-
-                {/* Connector Line (Decorative) - shows on ready subjects */}
-                {isReady && (
-                    <div className="absolute left-0 bottom-0 w-full h-[2px] bg-gradient-to-r from-transparent via-princeton-orange-400/0 to-transparent group-hover:via-princeton-orange-400/50 transition-all duration-500" />
-                )}
             </motion.div>
         </>
     );
 };
+
+const STATUS = {
+    done: { label: 'Completed', edge: 'border-l-st-done', disc: 'bg-st-done text-white', text: 'text-st-done' },
+    progress: { label: 'In progress', edge: 'border-l-st-progress', disc: 'bg-st-progress text-white', text: 'text-st-progress dark:text-sky' },
+    ready: { label: 'Available', edge: 'border-l-st-ready', disc: 'bg-st-ready text-carbon', text: 'text-nav-gold' },
+    locked: { label: 'Locked', edge: 'border-l-st-locked', disc: 'bg-well text-st-locked', text: 'text-st-locked' },
+    other: { label: 'Not started', edge: 'border-l-edge', disc: 'bg-well text-fg-muted', text: 'text-fg-muted' },
+} as const;

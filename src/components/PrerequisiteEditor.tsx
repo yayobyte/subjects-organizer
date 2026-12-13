@@ -92,17 +92,18 @@ export const PrerequisiteEditor = ({ subject }: PrerequisiteEditorProps) => {
                         return (
                             <div
                                 key={prereqId}
-                                className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800"
+                                className="inset inline-flex items-center gap-1 px-1.5 py-0.5 text-[11px] rounded-xs text-fg"
                             >
-                                <span className="font-mono">{prereqId}</span>
+                                <span className="font-mono font-bold text-fg-soft">{prereqId}</span>
                                 {prereq && (
-                                    <span className="text-blue-600 dark:text-blue-400 max-w-[120px] truncate">
+                                    <span className="text-fg-muted max-w-[120px] truncate">
                                         {prereq.name}
                                     </span>
                                 )}
                                 <button
                                     onClick={() => handleRemovePrerequisite(prereqId)}
-                                    className="ml-1 text-blue-600 dark:text-blue-400 hover:text-red-600 dark:hover:text-red-400"
+                                    className="ml-0.5 text-fg-muted hover:text-alert"
+                                    aria-label={`Remove prerequisite ${prereqId}`}
                                     title="Remove prerequisite"
                                 >
                                     <X size={12} />
@@ -118,18 +119,18 @@ export const PrerequisiteEditor = ({ subject }: PrerequisiteEditorProps) => {
                 <button
                     ref={buttonRef}
                     onClick={() => setIsAdding(true)}
-                    className="inline-flex items-center gap-1 px-2 py-1 text-xs text-slate-500 dark:text-slate-400 hover:text-crimson-violet-600 dark:hover:text-crimson-violet-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition-colors"
+                    className="inline-flex items-center gap-1 px-1 py-1 label-ui text-[10px] text-fg-soft hover:text-fg rounded-xs transition-colors"
                     title="Add prerequisite"
                 >
                     <Plus size={12} />
-                    <span>Add prerequisite</span>
+                    <span>Prerequisite</span>
                 </button>
 
                 {/* Portal dropdown - renders outside of normal DOM hierarchy */}
                 {isAdding && createPortal(
                     <div
                         ref={searchRef}
-                        className="fixed w-72 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-2xl"
+                        className="plate fixed w-72 rounded-sm overflow-hidden font-sans text-fg"
                         style={{
                             top: `${dropdownPosition.top}px`,
                             left: `${dropdownPosition.left}px`,
@@ -137,16 +138,17 @@ export const PrerequisiteEditor = ({ subject }: PrerequisiteEditorProps) => {
                         }}
                     >
                         {/* Search input */}
-                        <div className="p-2 border-b border-slate-200 dark:border-slate-700">
+                        <div className="label-bar label-ui">Add prerequisite</div>
+                        <div className="p-2 border-b border-edge">
                             <div className="relative">
-                                <Search className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
+                                <Search className="absolute left-2 top-1/2 -translate-y-1/2 text-fg-muted" size={14} />
                                 <input
                                     type="text"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                     placeholder="Search by code or name..."
                                     autoFocus
-                                    className="w-full pl-8 pr-2 py-1.5 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-600 rounded focus:outline-none focus:ring-2 focus:ring-crimson-violet-500 text-slate-900 dark:text-slate-100"
+                                    className="inset w-full pl-7 pr-2 py-1.5 text-xs rounded-xs text-fg placeholder:text-fg-muted"
                                 />
                             </div>
                         </div>
@@ -154,7 +156,7 @@ export const PrerequisiteEditor = ({ subject }: PrerequisiteEditorProps) => {
                         {/* Subject list */}
                         <div className="max-h-64 overflow-y-auto">
                             {filteredSubjects.length === 0 ? (
-                                <div className="p-4 text-sm text-center text-slate-500 dark:text-slate-400">
+                                <div className="p-4 text-xs text-center text-fg-muted">
                                     {searchTerm ? 'No subjects found' : 'No available prerequisites'}
                                 </div>
                             ) : (
@@ -163,17 +165,17 @@ export const PrerequisiteEditor = ({ subject }: PrerequisiteEditorProps) => {
                                         <button
                                             key={s.id}
                                             onClick={() => handleAddPrerequisite(s.id)}
-                                            className="w-full px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+                                            className="w-full px-3 py-1.5 text-left hover:bg-bar transition-colors"
                                         >
                                             <div className="flex items-start gap-2">
-                                                <span className="font-mono text-xs font-semibold text-slate-700 dark:text-slate-300 min-w-[60px]">
+                                                <span className="font-mono text-[11px] font-bold text-fg-soft min-w-[60px]">
                                                     {s.id}
                                                 </span>
                                                 <div className="flex-1 min-w-0">
-                                                    <div className="text-sm text-slate-900 dark:text-slate-100 truncate">
+                                                    <div className="text-xs font-bold text-fg truncate">
                                                         {s.name}
                                                     </div>
-                                                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                                                    <div className="text-[10px] text-fg-muted">
                                                         {s.semester}
                                                     </div>
                                                 </div>
@@ -185,7 +187,7 @@ export const PrerequisiteEditor = ({ subject }: PrerequisiteEditorProps) => {
                         </div>
 
                         {/* Footer */}
-                        <div className="p-2 border-t border-slate-200 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400">
+                        <div className="p-2 border-t border-edge text-[10px] text-fg-muted">
                             Shows subjects from {subject.semester} and earlier
                         </div>
                     </div>,
