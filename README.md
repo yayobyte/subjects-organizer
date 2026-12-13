@@ -19,10 +19,10 @@ A web app for tracking progress through a university curriculum: 10 semesters of
 | [**Deployment**](DEPLOYMENT.md) | Supabase project setup and Vercel deployment. |
 | [**Local Development**](LOCAL_DEV.md) | Running the app on your machine. |
 | [**Changelog**](CHANGELOG.md) | Version history. |
-| [**Design Reference**](DESIGN.md) | Visual design tokens and rules (installed with `npx getdesign add nintendo-2001`). Read before writing UI. |
+| [**Design Reference**](DESIGN.md) | Visual design tokens and rules (installed with `npx getdesign add nike`; experiment branch). Read before writing UI. |
 
 ### Feature Deep-Dives
-- [**Color System**](COLOR_SYSTEM.md): what each subject color means.
+- [**Color System**](COLOR_SYSTEM.md): design tokens, theme variables and what each status color means.
 - [**Prerequisites Feature**](PREREQUISITES_FEATURE.md): how prerequisites are edited and enforced.
 - [**Prerequisite Lines**](PREREQUISITE_LINES.md): the SVG connection-line visualization.
 
@@ -57,7 +57,7 @@ There is no backend server. The React app talks directly to Supabase with `@supa
 - **Frontend**: React 19 + Vite 7 + TypeScript
 - **Database**: Supabase PostgreSQL with RLS
 - **Auth**: Supabase Auth (email/password)
-- **Styling**: Tailwind CSS v4, Framer Motion
+- **Styling**: Tailwind CSS v4 with a bevelled-chrome design system (see [DESIGN.md](DESIGN.md) and [COLOR_SYSTEM.md](COLOR_SYSTEM.md)), Framer Motion
 - **Hosting**: Vercel (static build)
 
 ## 🛠️ Getting Started

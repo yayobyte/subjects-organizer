@@ -1,6 +1,7 @@
-
+import type { ReactNode } from 'react';
 import { useSubjects } from '../contexts/SubjectContext';
 import { Trophy, Book, Zap, TrendingUp, Clock } from 'lucide-react';
+import { cn } from '../lib/utils';
 
 export const StatsOverview = () => {
     const { subjects } = useSubjects();
@@ -10,7 +11,7 @@ export const StatsOverview = () => {
     const totalCredits = subjects.reduce((acc, s) => acc + s.credits, 0);
     const completedCredits = completed.reduce((acc, s) => acc + s.credits, 0);
     const inProgressCredits = inProgress.reduce((acc, s) => acc + s.credits, 0);
-    const progress = Math.round((completedCredits / totalCredits) * 100);
+    const progress = totalCredits > 0 ? Math.round((completedCredits / totalCredits) * 100) : 0;
 
     // Calculate Average Grade
     const grades = completed
@@ -22,55 +23,67 @@ export const StatsOverview = () => {
         : '-';
 
     return (
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
             <StatCard
                 label="Progress"
                 value={`${progress}%`}
                 subtext={`${completedCredits}/${totalCredits} Credits`}
-                icon={<TrendingUp size={20} />}
-                bgColor="bg-emerald-600 dark:bg-emerald-700"
+                icon={<TrendingUp size={14} />}
+                valueClass="text-st-done"
+                meter={progress}
             />
             <StatCard
                 label="In Progress"
                 value={inProgress.length.toString()}
                 subtext={`${inProgressCredits} Credits`}
-                icon={<Clock size={20} />}
-                bgColor="bg-dark-teal-600 dark:bg-dark-teal-700"
+                icon={<Clock size={14} />}
+                valueClass="text-st-progress"
             />
             <StatCard
                 label="Average Grade"
                 value={average}
                 subtext="Cumulative GPA"
-                icon={<Trophy size={20} />}
-                bgColor="bg-princeton-orange-600 dark:bg-princeton-orange-700"
+                icon={<Trophy size={14} />}
             />
             <StatCard
                 label="Completed"
                 value={completed.length.toString()}
                 subtext="Total Subjects"
-                icon={<Book size={20} />}
-                bgColor="bg-crimson-violet-600 dark:bg-crimson-violet-700"
+                icon={<Book size={14} />}
             />
             <StatCard
                 label="Remaining"
                 value={(subjects.length - completed.length).toString()}
                 subtext="To Graduate"
-                icon={<Zap size={20} />}
-                bgColor="bg-autumn-leaf-600 dark:bg-autumn-leaf-700"
+                icon={<Zap size={14} />}
             />
         </div>
     );
 };
 
-const StatCard = ({ label, value, subtext, icon, bgColor }: any) => (
-    <div className={`${bgColor} shadow-lg transition-all hover:shadow-xl hover:scale-[1.02] p-3 rounded-xl flex items-center justify-between`}>
-        <div>
-            <p className="text-xs sm:text-sm font-medium text-white/90">{label}</p>
-            <h3 className="text-xl sm:text-2xl font-bold text-white mt-0.5 sm:mt-1">{value}</h3>
-            <p className="text-[10px] sm:text-xs text-white/70 mt-0.5">{subtext}</p>
+interface StatCardProps {
+    label: string;
+    value: string;
+    subtext: string;
+    icon: ReactNode;
+    valueClass?: string;
+    meter?: number;
+}
+
+const StatCard = ({ label, value, subtext, icon, valueClass, meter }: StatCardProps) => (
+    <div className="plate rounded-sm overflow-hidden flex flex-col">
+        <div className="label-bar flex items-center justify-between">
+            <p className="label-ui">{label}</p>
+            <span className="text-fg-soft">{icon}</span>
         </div>
-        <div className="text-white/90 shrink-0">
-            {icon}
+        <div className="px-3 py-2">
+            <p className={cn("text-3xl font-medium leading-none text-fg", valueClass)}>{value}</p>
+            <p className="text-[11px] text-fg-muted mt-1">{subtext}</p>
+            {meter !== undefined && (
+                <div className="h-1.5 mt-3 rounded-xs overflow-hidden bg-edge-soft" role="meter" aria-valuenow={meter} aria-valuemin={0} aria-valuemax={100} aria-label="Credits completed">
+                    <div className="h-full bg-st-done" style={{ width: `${meter}%` }} />
+                </div>
+            )}
         </div>
     </div>
 );

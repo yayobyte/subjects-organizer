@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useSubjects } from '../contexts/SubjectContext';
+import { useConfig } from '../contexts/ConfigContext';
 import { SubjectCard } from './SubjectCard';
 import { getSortedSemesters } from '../data';
 import { StatsOverview } from './StatsDashboard';
@@ -8,9 +9,13 @@ import { motion } from 'framer-motion';
 import { DndContext, MouseSensor, TouchSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable';
 import { AddSubjectButton } from './AddSubjectButton';
+import { CheckCircle2 } from 'lucide-react';
+import { cn } from '../lib/utils';
 
 export const SemesterListView = () => {
-    const { subjects, studentName, reorderSubjectsInSemester } = useSubjects();
+    const { subjects, reorderSubjectsInSemester } = useSubjects();
+    const { config } = useConfig();
+    const firstName = config.studentName.trim().split(' ')[0];
 
     const sensors = useSensors(
         useSensor(MouseSensor, {
@@ -61,15 +66,14 @@ export const SemesterListView = () => {
 
     return (
         <div className="pb-20">
-            <header className="mb-8">
-                <div>
-                    <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
-                        Welcome back, <span className="bg-clip-text text-transparent bg-gradient-to-r from-crimson-violet-500 to-deep-crimson-500">{studentName.split(' ')[0]}</span>
-                    </h1>
-                    <p className="text-slate-500 dark:text-slate-400 mt-2">
-                        Here is your academic roadmap. Drag subjects to reorder within semesters.
-                    </p>
-                </div>
+            <header className="mb-8 bg-accent text-accent-fg px-6 py-8 sm:px-10 sm:py-10">
+                <p className="label-ui opacity-70">Academic roadmap</p>
+                <h1 className="display-outline text-5xl sm:text-6xl lg:text-7xl mt-3">
+                    Welcome back, {firstName || 'student'}
+                </h1>
+                <p className="mt-4 text-base opacity-70 max-w-xl">
+                    Track every course, prerequisite and grade on your way to graduation.
+                </p>
             </header>
 
             <div className="mb-8">
@@ -77,52 +81,56 @@ export const SemesterListView = () => {
             </div>
 
             <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-                <div className="relative semester-scroll-container flex gap-6 overflow-x-auto pb-4">
+                <div className="relative semester-scroll-container flex gap-4 overflow-x-auto pb-4">
                     <PrerequisiteLines />
                     {semesters.map((semester, index) => {
                         const semesterSubjects = groupedSubjects[semester] || [];
                         const isCompleted = semesterSubjects.length > 0 && semesterSubjects.every(s => s.status === 'completed');
+                        const credits = semesterSubjects.reduce((acc, s) => acc + s.credits, 0);
 
                         return (
                             <motion.section
                                 key={semester}
-                                initial={{ opacity: 0, x: 20 }}
+                                initial={{ opacity: 0, x: 12 }}
                                 animate={{ opacity: 1, x: 0 }}
-                                transition={{ delay: index * 0.05 }}
-                                className="flex-shrink-0 w-80"
+                                transition={{ delay: index * 0.04 }}
+                                className={cn(
+                                    "plate flex-shrink-0 w-80 flex flex-col",
+                                    isCompleted && "border-t-4 border-t-st-done"
+                                )}
                                 style={{ overflow: 'visible' }}
                             >
-                                <div className="flex flex-col items-center gap-2 mb-4">
-                                    <h2 className={`text-lg font-semibold tracking-tight ${isCompleted ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-slate-200'}`}>
+                                <div className="label-bar flex items-center justify-between">
+                                    <h2 className="text-base font-medium flex items-center gap-1.5">
+                                        {isCompleted && <CheckCircle2 size={13} className="text-st-done" />}
                                         {semester}
                                     </h2>
-                                    <span className="text-xs font-medium text-slate-400 uppercase tracking-wider">
-                                        {semesterSubjects.reduce((acc, s) => acc + s.credits, 0)} Credits
-                                    </span>
+                                    <span className="text-sm text-fg-muted">{credits} Cr</span>
                                 </div>
 
                                 <SortableContext
                                     items={semesterSubjects.map(s => s.id)}
                                     strategy={verticalListSortingStrategy}
                                 >
-                                    <div className="flex flex-col gap-4 min-h-[200px] p-4 bg-slate-50/50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800" style={{ overflow: 'visible' }}>
+                                    <div className="flex flex-col gap-2 min-h-[200px] p-2" style={{ overflow: 'visible' }}>
                                         {semesterSubjects.map(subject => (
                                             <SubjectCard key={subject.id} subject={subject} />
                                         ))}
                                         {semesterSubjects.length === 0 && (
-                                            <div className="flex-1 py-8 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl flex items-center justify-center text-slate-400 text-sm">
+                                            <div className="flex-1 py-8 border border-dashed border-edge flex items-center justify-center label-ui text-fg-muted">
                                                 No subjects yet
                                             </div>
                                         )}
                                     </div>
                                 </SortableContext>
-                                <AddSubjectButton semester={semester} />
+                                <div className="px-2 pb-2">
+                                    <AddSubjectButton semester={semester} />
+                                </div>
                             </motion.section>
                         );
                     })}
                 </div>
             </DndContext>
         </div>
-
     );
 };
