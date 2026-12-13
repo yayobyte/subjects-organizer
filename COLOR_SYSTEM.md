@@ -1,11 +1,7 @@
 # Color & Status System
 
 **Last Updated**: December 2026
-**Branch**: `design/nike` (design experiment)
-
-The app's look follows [DESIGN.md](DESIGN.md), here the `nike` template: a flat monochrome catalog of black, white and one soft gray, with pill-shaped controls and a tall condensed display face. Color appears only where it carries meaning, which in this app means subject status.
-
-> This branch shares its component markup and class names with `feat/chrome-restyle` (the nintendo-2001 design). Only `src/index.css` and a few color references differ, so the two designs can be compared directly.
+The app's look follows [DESIGN.md](DESIGN.md) (the `nike` getdesign template): a flat monochrome catalog of black, white and one soft gray, with pill-shaped controls and a tall condensed display face. Color appears only where it carries meaning, which in this app means subject status.
 
 ## Where colors live
 

@@ -9,8 +9,8 @@
    2. Theme-aware semantic tokens          → bg-plate, text-fg, bg-accent
       (values swap under .dark, so components rarely need dark: pairs)
    3. Shared primitives (@layer components) → .plate, .inset, .btn, ...
-      Class names are shared with the chrome design branch so the two
-      designs can be compared with the same component markup.
+      Some names (.slab, .btn-amber, .display-outline, ...) date from an
+      earlier design; the comment above each rule says what it is now.
    ===================================================================== */
 
 @theme {

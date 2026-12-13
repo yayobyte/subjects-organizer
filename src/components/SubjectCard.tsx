@@ -338,7 +338,7 @@ export const SubjectCard = ({ subject }: SubjectCardProps) => {
                                                     e.stopPropagation();
                                                     setIsEditingGrade(true);
                                                 }}
-                                                className="rounded-xs text-[11px] font-medium px-2 py-0.5 flex items-center gap-1 cursor-pointer group/gr bg-st-done text-white hover:opacity-85"
+                                                className="rounded-xs text-[11px] font-medium px-2 py-0.5 flex items-center gap-1 cursor-pointer group/gr bg-st-done text-white dark:text-page hover:opacity-85"
                                                 title="Edit grade"
                                             >
                                                 <Star size={10} />
@@ -386,7 +386,7 @@ export const SubjectCard = ({ subject }: SubjectCardProps) => {
 };
 
 const STATUS = {
-    done: { label: 'Completed', edge: 'border-l-st-done', disc: 'bg-st-done text-white', text: 'text-st-done' },
+    done: { label: 'Completed', edge: 'border-l-st-done', disc: 'bg-st-done text-white dark:text-page', text: 'text-st-done' },
     progress: { label: 'In progress', edge: 'border-l-st-progress', disc: 'bg-st-progress text-white', text: 'text-st-progress' },
     ready: { label: 'Available', edge: 'border-l-st-ready', disc: 'bg-st-ready text-white', text: 'text-st-ready' },
     locked: { label: 'Locked', edge: 'border-l-st-locked', disc: 'bg-well text-st-locked ring-1 ring-st-locked', text: 'text-st-locked' },

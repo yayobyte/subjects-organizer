@@ -4,20 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-### Design experiment: Nike (branch `design/nike`)
-- Re-skinned the chrome design with the `nike` getdesign template, for comparison: flat black, white and soft gray, no shadows, square containers with pill controls, Inter UI text, and Anton for the campaign headline on the welcome and sign-in screens.
-- Status colors use the template's semantic accents (success green, info blue, teal, red). Dark mode inverts to black.
-- Same component markup and class names as `feat/chrome-restyle`. Only `src/index.css` and a few color references differ.
-
-### Changed - Bevelled chrome restyle
-- Restyled the whole app to follow `DESIGN.md`: periwinkle and carbon chrome panels with hard bevels, a two-layer navbar (textured carbon bar plus a pale strip), uppercase silkscreen labels, Arial type, and warm colors kept for actions.
-- Dark mode is a carbon version of the same chrome.
-- Subject cards are neutral plates. Status shows as a colored left edge, a round status disc (lock icon when locked) and an uppercase label, instead of a fully tinted card.
-- Stats are plate tiles with a progress meter. Dialogs, the account menu and the sign-in screen use the same panels and buttons.
-- Design tokens, theme variables and chrome classes live in `src/index.css`. See `COLOR_SYSTEM.md`.
+### Changed - Monochrome restyle
+- Restyled the whole app to follow `DESIGN.md` (the `nike` getdesign template): flat black, white and soft gray, no shadows, square containers with pill-shaped controls, Inter for UI text and Anton for the campaign headlines on the welcome and sign-in screens.
+- The welcome block is a full-width black campaign tile with the student's first name. The navbar is a white bar with a gray utility strip above it for the student name.
+- Subject cards are neutral white cards. Status shows as a colored left edge, a round status disc (lock icon when locked) and a label, instead of a fully tinted card. Status colors are green (completed), blue (in progress), teal (available) and red (locked). Completed semesters get a green top edge.
+- Stats are tiles with a progress meter. Dialogs, the account menu and the sign-in screen use the same cards and pill buttons.
+- Dark mode inverts to near-black surfaces with a white accent and brighter status colors.
+- Design tokens, theme variables and shared classes live in `src/index.css`. See `COLOR_SYSTEM.md`.
 
 ### Removed
-- Unused `tailwind.config.js` (Tailwind v4 never loaded it), `src/App.css`, `src/assets/react.svg`, the shadcn CSS variables and the Inter webfont.
+- Unused `tailwind.config.js` (Tailwind v4 never loaded it), `src/App.css`, `src/assets/react.svg`, and the old shadcn CSS variables.
 
 ### Fixed
 - The welcome heading shows the student's first name for returning users. It used to read the name from subject data, where it is empty.

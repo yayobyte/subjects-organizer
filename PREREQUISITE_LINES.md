@@ -23,11 +23,11 @@ A toggleable visualization system that displays animated SVG connection lines be
 - **Smooth Animations**: Lines fade in/out with stroke animation effect
 
 **Toggle Button**:
-- **Location**: Carbon command bar, left of the dark mode toggle
+- **Location**: Navigation bar, left of the dark mode toggle
 - **Icon**: GitBranch icon from Lucide
 - **States** (`.slab-icon` with `aria-pressed`):
-  - Active: amber fill with carbon icon
-  - Inactive: sky-blue icon on carbon
+  - Active: filled circle in the accent color (black, or white in dark mode)
+  - Inactive: soft gray circle
 - **Persistence**: Toggle state saves to Supabase database
 
 ### Technical Implementation
